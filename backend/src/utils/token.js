@@ -19,7 +19,7 @@ export const generateToken = (userId, userRole, userName) => {
   return token;
 };
 
-export const verifyToken = (token) => {
+export const verifyJwt = (token) => {
   return jwt.verify(token, process.env.JWT_SECRET);
 };
 

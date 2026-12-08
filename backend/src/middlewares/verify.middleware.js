@@ -1,4 +1,4 @@
-import { verifyToken } from "../utils/token.js";
+import { verifyJwt } from "../utils/token.js";
 
 export function verifyToken(req, res, next) {
   try {
@@ -9,9 +9,9 @@ export function verifyToken(req, res, next) {
 
     token = token.split(" ")[1];
     if (!token) {
-      return res.json("token not found");
+      return res.status(401).json("token not found");
     }
-    const verify = verifyToken(token);
+    const verify = verifyJwt(token);
     req.user = verify;
     next();
   } catch (error) {

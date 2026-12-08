@@ -21,7 +21,7 @@ export async function login(req, res,next) {
 
 export const getMe = async (req, res, next) => {
   try {
-    const user = await getMeService(req.user.id);
+    const user = await getMeService(req.user.userId);
 
     return res.status(200).json({
       success: true,

@@ -8,4 +8,8 @@ import {
 const router = Router();
 
 router.post("/login", login);
-router.get("/me", verifyToken, authorizeRoles(["client", "technicien"]), getMe);
+router.get("/me", verifyToken, authorizeRoles("client", "technicien"), getMe);
+
+
+
+export default router

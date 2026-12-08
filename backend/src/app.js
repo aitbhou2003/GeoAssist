@@ -11,15 +11,15 @@ app.use(express.json());
 
 
 
-app.use("api/auth", userRoutes);
+app.use("/api/auth", userRoutes);
 
 
 
 
-app.use(errorHandler);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "ok", message: "GeoAssist API running" });
 });
 
+app.use(errorHandler);
 export default app;
