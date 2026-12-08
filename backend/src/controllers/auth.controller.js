@@ -1,4 +1,4 @@
-import { loginService } from "../services/auth.service.js";
+import { getMeService, loginService } from "../services/auth.service.js";
 
 export async function login(req, res,next) {
   try {
@@ -16,3 +16,19 @@ export async function login(req, res,next) {
     next(error);
   }
 }
+
+
+
+export const getMe = async (req, res, next) => {
+  try {
+    const user = await getMeService(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      data: user,
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
