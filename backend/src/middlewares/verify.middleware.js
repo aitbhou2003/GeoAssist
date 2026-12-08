@@ -1,4 +1,4 @@
-import { verifyToken } from "../utils/token";
+import { verifyToken } from "../utils/token.js";
 
 export function verifyToken(req, res, next) {
   try {
@@ -11,34 +11,27 @@ export function verifyToken(req, res, next) {
     if (!token) {
       return res.json("token not found");
     }
-    const verifyToken = verify.verifyToken(token);
-    req.user = verifyToken;
+    const verify = verifyToken(token);
+    req.user = verify;
     next();
   } catch (error) {
-    next(error)
+    next(error);
   }
 }
 
-exports.isClient = (req, res, next) => {
-  try {
-    if (req.user.userRole === "client") {
-      next();
-    } else {
-      res.status(403).json({ message: "not authorized user" });
-    }
-  } catch (e) {
-    next(error)
-  }
-};
+export function authorizeRoles(...roles) {
+  return (req, res, next) => {
+    try {
+      if (roles.includes(req.user.userRole)) {
+        return next();
+      }
 
-exports.isTechnicien = (req, res, next) => {
-  try {
-    if (req.user.userRole === "technicien") {
-      next();
-    } else {
-      res.status(403).json({ message: "not authorized user" });
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized user",
+      });
+    } catch (error) {
+      next(error);
     }
-  } catch (e) {
-    next(error)
-  }
-};
+  };
+}
