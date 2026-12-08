@@ -1,4 +1,4 @@
-import { bcrypt } from "bcrypt";
+import { bcrypt } from "bcryptjs";
 
 export async function hashPass(password) {
   const salt = await bcrypt.genSalt(10);
