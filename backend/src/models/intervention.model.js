@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import { pointSchema } from "./pointSchema.js";
+import { historiqueSchema } from "./historique.model.js";
+import { notesSchema } from "./notes.model.js";
 
 const interventionSchema = new mongoose.Schema(
   {
@@ -33,11 +35,12 @@ const interventionSchema = new mongoose.Schema(
     technicien: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      default: null,
     },
 
     location: {
       type: pointSchema,
+      required: true,
     },
 
     statut: {
@@ -50,7 +53,11 @@ const interventionSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    historique: [historiqueSchema],
+
+    notes: [notesSchema],
   },
+
   {
     timestamps: true,
   },

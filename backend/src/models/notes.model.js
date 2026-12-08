@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const notesSchema = new mongoose.Schema({
+export const notesSchema = new mongoose.Schema({
   text: {
     type: String,
     trim: true,
@@ -11,14 +11,14 @@ const notesSchema = new mongoose.Schema({
   auteur: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
+    required :true 
   },
 
   date: {
     type: Date,
     default: Date.now,
   },
+},{
+    _id : false
 });
 
-const Notes = mongoose.model("Notes", notesSchema);
-
-export default Notes;

@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 
-const historiqueSchema = new mongoose.Schema({
-  _id: false,
+export const historiqueSchema = new mongoose.Schema({
   statut: {
     type: String,
     enum: ["a_prendre_en_charge", "affectee", "en_cours", "terminee"],
@@ -18,8 +17,7 @@ const historiqueSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+},{
+    _id : false
 });
 
-const Historique = mongoose.model("Historique", historiqueSchema);
-
-export default Historique;
