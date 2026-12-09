@@ -7,3 +7,17 @@ export const createInterventionSchema = Joi.object({
 
   site: Joi.string().hex().length(24).required(),
 }).unknown(false);
+
+
+export const getInterventionsSchema = Joi.object({
+  statut: Joi.string().valid(
+    "a_prendre_en_charge",
+    "affectee",
+    "en_cours",
+    "terminee"
+  ),
+
+  secteur: Joi.string()
+    .hex()
+    .length(24),
+}).unknown(false);
