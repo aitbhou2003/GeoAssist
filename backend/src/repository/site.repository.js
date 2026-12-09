@@ -1,6 +1,5 @@
 import Site from "../models/site.model.js";
 
-
 export async function findSitesByClient(clientId) {
   return await Site.find({ client: clientId })
     .populate("secteur", "code libelle actif")
@@ -12,7 +11,6 @@ export async function createSite(siteData) {
 
   return await site.populate("secteur", "code libelle actif");
 }
-
 
 export async function findSiteById(id) {
   return await Site.findById(id);
@@ -27,4 +25,11 @@ export async function updateSite(id, siteData) {
       runValidators: true,
     },
   ).populate("secteur", "code libelle actif");
+}
+
+export async function findSiteWithSecteurById(id) {
+  return await Site.findById(id).populate(
+    "secteur",
+    "code libelle actif",
+  );
 }
