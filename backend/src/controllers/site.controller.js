@@ -1,4 +1,4 @@
-import { createSiteService } from "../services/site.service.js";
+import { createSiteService, updateSiteService } from "../services/site.service.js";
 import { getSitesByClient } from "../services/site.service.js";
 
 export async function getMySites(req, res, next) {
@@ -30,6 +30,27 @@ export async function createMySite(req, res, next) {
     return res.status(201).json({
       success: true,
       message: "Site créé avec succès",
+      data: site,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateMySite(req, res, next) {
+  try {
+    const id = req.params.id;
+    const clientId = req.user.userId;
+
+    const site = await updateSiteService(
+      id,
+      clientId,
+      req.body
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Site modifié avec succès",
       data: site,
     });
   } catch (error) {
