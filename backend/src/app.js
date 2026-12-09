@@ -4,6 +4,7 @@ import errorHandler from "./middlewares/errorHandler.js";
 
 import userRoutes from "../src/routes/auth.route.js";
 import secteurRoutes from "../src/routes/secteur.route.js"
+import siteRoutes from "../src/routes/site.route.js"
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.use(express.json());
 
 app.use("/api/auth", userRoutes);
 app.use("/api/secteurs",secteurRoutes)
+app.use("/api/sites",siteRoutes)
+
 
 
 
