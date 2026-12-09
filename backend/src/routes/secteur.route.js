@@ -10,7 +10,7 @@ const router = Router();
 router.get(
   "/",
   verifyToken,
-  authorizeRoles("client", "technicien"),
+  authorizeRoles("client"),
   validate({query : getSecteursSchema}),
   getAllSecteurs,
 );
