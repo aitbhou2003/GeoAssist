@@ -3,6 +3,7 @@ import cors from "cors";
 import errorHandler from "./middlewares/errorHandler.js";
 
 import userRoutes from "../src/routes/auth.route.js";
+import secteurRoutes from "../src/routes/secteur.route.js"
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 
 
 app.use("/api/auth", userRoutes);
+app.use("/api/secteurs",secteurRoutes)
 
 
 
