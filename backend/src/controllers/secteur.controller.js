@@ -8,7 +8,7 @@ export async function getAllSecteurs(req, res, next) {
     return res.status(200).json({
       success: true,
       message: "secteurs recupirer avec succe",
-      secteurs,
+      data :secteurs,
     });
   } catch (error) {
     next(error);
