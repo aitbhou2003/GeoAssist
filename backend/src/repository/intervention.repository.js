@@ -9,3 +9,13 @@ export async function createIntervention(interventionData) {
 
   return intervention
 }
+
+
+export async function findInterventions(filters) {
+  return await Intervention.find(filters)
+    .populate("site", "nom adresse")
+    .populate("secteur", "code libelle actif")
+    .populate("client", "nom email")
+    .populate("technicien", "nom email")
+    .sort({ createdAt: -1 });
+}
