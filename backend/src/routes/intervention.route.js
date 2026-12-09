@@ -4,8 +4,8 @@ import {
   verifyToken,
 } from "../middlewares/verify.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { createInterventionSchema } from "../validators/intervention.validation.js";
-import { storeIntervention } from "../controllers/intervention.controller.js";
+import { createInterventionSchema, getInterventionsSchema } from "../validators/intervention.validation.js";
+import { getMyInterventions, storeIntervention } from "../controllers/intervention.controller.js";
 const router = Router();
 
 router.post(
@@ -14,6 +14,15 @@ router.post(
   authorizeRoles("client"),
   validate({ body: createInterventionSchema }),
   storeIntervention,
+);
+
+
+router.get(
+  "/",
+  verifyToken,
+  authorizeRoles("client", "technicien"),
+  validate({query : getInterventionsSchema}),
+  getMyInterventions
 );
 
 
