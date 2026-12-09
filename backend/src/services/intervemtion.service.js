@@ -1,4 +1,4 @@
-import { createIntervention } from "../repository/intervention.repository.js";
+import { createIntervention, findInterventions } from "../repository/intervention.repository.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
 import AppError from "../utils/AppError.js";
@@ -39,4 +39,27 @@ export async function createInterventionService(interventionData, clientId) {
   });
 
   return intervention;
+}
+
+
+export async function getInterventionsService(userId, userRole, query) {
+  const filters = {};
+
+  if (userRole === "client") {
+    filters.client = userId;
+  } else if (userRole === "technicien") {
+    filters.technicien = userId;
+  } else {
+    throw new AppError("Rôle non autorisé", 403);
+  }
+
+  if (query.statut) {
+    filters.statut = query.statut;
+  }
+
+  if (query.secteur) {
+    filters.secteur = query.secteur;
+  }
+
+  return await findInterventions(filters);
 }
