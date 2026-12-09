@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getMe, login } from "../controllers/auth.controller.js";
+import { getMe, login, logout } from "../controllers/auth.controller.js";
 import {
   authorizeRoles,
   verifyToken,
@@ -9,6 +9,7 @@ const router = Router();
 
 router.post("/login", login);
 router.get("/me", verifyToken, authorizeRoles("client", "technicien"), getMe);
+router.post("/logout", logout);
 
 
 
