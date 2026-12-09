@@ -9,3 +9,8 @@ export async function getAllSecteursRepository(actif) {
 
   return await Secteur.find(filter);
 }
+
+
+export async function findSecteurById(id) {
+  return await Secteur.findById(id);
+}
