@@ -2,12 +2,13 @@ import { verifyJwt } from "../utils/token.js";
 
 export function verifyToken(req, res, next) {
   try {
-    var token = req.headers.authorization;
+    var token = req.cookies?.jwt;
+    console.log(token);
+    
     if (token === undefined) {
       return res.json("token not exist");
     }
 
-    token = token.split(" ")[1];
     if (!token) {
       return res.status(401).json("token not found");
     }
