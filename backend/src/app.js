@@ -7,6 +7,7 @@ import secteurRoutes from "../src/routes/secteur.route.js"
 import siteRoutes from "../src/routes/site.route.js"
 import interventionRoutes from "../src/routes/intervention.route.js"
 import technicienRoutes from "../src/routes/technicien.routes.js"
+import statistiqueRoutes from "../src/routes/statistique.route.js"
 
 import cookieParser from "cookie-parser";
 
@@ -23,6 +24,7 @@ app.use("/api/secteurs",secteurRoutes)
 app.use("/api/sites",siteRoutes)
 app.use("/api/interventions",interventionRoutes)
 app.use("/api/techniciens", technicienRoutes);
+app.use("/api/statistiques", statistiqueRoutes);
 
 
 
