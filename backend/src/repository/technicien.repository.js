@@ -21,3 +21,11 @@ export async function updateTechnicienLocation(technicienId, data) {
     }
   ).select("-password");
 }
+
+
+export async function findTechnicienLocationById(technicienId) {
+  return await User.findOne({
+    _id: technicienId,
+    role: "technicien",
+  }).select("location disponible");
+}
