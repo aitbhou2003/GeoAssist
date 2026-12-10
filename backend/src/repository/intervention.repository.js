@@ -77,3 +77,43 @@ export async function findNearbyInterventions(location, rayon) {
     },
   ]);
 }
+
+
+export async function hasActiveIntervention(technicienId) {
+  return await Intervention.exists({
+    technicien: technicienId,
+    statut: {
+      $in: ["affectee", "en_cours"],
+    },
+  });
+}
+
+export async function claimIntervention(interventionId, technicienId) {
+  return await Intervention.findOneAndUpdate(
+    {
+      _id: interventionId,
+      statut: "a_prendre_en_charge",
+      technicien: null,
+    },
+    {
+      $set: {
+        technicien: technicienId,
+        statut: "affectee",
+      },
+      $push: {
+        historique: {
+          statut: "affectee",
+          acteur: technicienId,
+          date: new Date(),
+        },
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  )
+    .populate("site", "nom adresse")
+    .populate("secteur", "code libelle")
+    .populate("technicien", "nom email");
+}

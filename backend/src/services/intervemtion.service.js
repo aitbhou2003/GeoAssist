@@ -1,7 +1,7 @@
-import { createIntervention, findInterventions, findNearbyInterventions } from "../repository/intervention.repository.js";
+import { claimIntervention, createIntervention, findInterventions, findNearbyInterventions, hasActiveIntervention } from "../repository/intervention.repository.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
-import { findTechnicienLocationById } from "../repository/technicien.repository.js";
+import { findTechnicienById, findTechnicienLocationById } from "../repository/technicien.repository.js";
 import AppError from "../utils/AppError.js";
 
 export async function createInterventionService(interventionData, clientId) {
@@ -86,4 +86,49 @@ export async function getNearbyInterventionsService(technicienId, rayon) {
   );
 
   return interventions;
+}
+
+
+
+
+
+export async function acceptInterventionService(
+  technicienId,
+  interventionId
+) {
+  const technicien = await findTechnicienById(technicienId);
+
+  if (!technicien) {
+    throw new AppError("Technicien introuvable", 404);
+  }
+
+  if (!technicien.disponible) {
+    throw new AppError(
+      "Vous êtes actuellement indisponible",
+      403
+    );
+  }
+
+  const hasActiveMission = await hasActiveIntervention(technicienId);
+
+  if (hasActiveMission) {
+    throw new AppError(
+      "Vous avez déjà une intervention active",
+      409
+    );
+  }
+
+  const intervention = await claimIntervention(
+    interventionId,
+    technicienId
+  );
+
+  if (!intervention) {
+    throw new AppError(
+      "Intervention introuvable ou déjà prise en charge",
+      409
+    );
+  }
+
+  return intervention;
 }

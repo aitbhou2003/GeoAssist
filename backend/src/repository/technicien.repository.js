@@ -29,3 +29,12 @@ export async function findTechnicienLocationById(technicienId) {
     role: "technicien",
   }).select("location disponible");
 }
+
+
+export async function findTechnicienById(technicienId) {
+  return await User.findOne({
+    _id: technicienId,
+    role: "technicien",
+  }).select("nom email disponible");
+}
+

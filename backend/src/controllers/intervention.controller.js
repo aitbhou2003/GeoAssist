@@ -1,4 +1,5 @@
 import {
+    acceptInterventionService,
   createInterventionService,
   getInterventionsService,
   getNearbyInterventionsService,
@@ -61,6 +62,29 @@ export async function getNearbyInterventions(req, res, next) {
       success: true,
       message: "Interventions proches récupérées avec succès",
       data: interventions,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+
+
+export async function acceptIntervention(req, res, next) {
+  try {
+    const technicienId = req.user.userId;
+    const interventionId = req.params.id;
+
+    const intervention = await acceptInterventionService(
+      technicienId,
+      interventionId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Intervention prise en charge avec succès",
+      data: intervention,
     });
   } catch (error) {
     next(error);
