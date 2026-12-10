@@ -1,6 +1,7 @@
-import { createIntervention, findInterventions } from "../repository/intervention.repository.js";
+import { createIntervention, findInterventions, findNearbyInterventions } from "../repository/intervention.repository.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
+import { findTechnicienLocationById } from "../repository/technicien.repository.js";
 import AppError from "../utils/AppError.js";
 
 export async function createInterventionService(interventionData, clientId) {
@@ -62,4 +63,27 @@ export async function getInterventionsService(userId, userRole, query) {
   }
 
   return await findInterventions(filters);
+}
+
+
+export async function getNearbyInterventionsService(technicienId, rayon) {
+  const technicien = await findTechnicienLocationById(technicienId);
+
+  if (!technicien) {
+    throw new AppError("Technicien introuvable", 404);
+  }
+
+  if (!technicien.location) {
+    throw new AppError(
+      "Vous devez partager votre position avant de rechercher des interventions",
+      400
+    );
+  }
+
+  const interventions = await findNearbyInterventions(
+    technicien.location,
+    rayon
+  );
+
+  return interventions;
 }
