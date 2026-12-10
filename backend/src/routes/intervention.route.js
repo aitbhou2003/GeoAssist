@@ -5,7 +5,7 @@ import {
 } from "../middlewares/verify.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import { createInterventionSchema, getInterventionsSchema, getNearbyInterventionsSchema, interventionIdSchema } from "../validators/intervention.validation.js";
-import { acceptIntervention, getMyInterventions, getNearbyInterventions, storeIntervention } from "../controllers/intervention.controller.js";
+import { acceptIntervention, finishIntervention, getMyInterventions, getNearbyInterventions, startIntervention, storeIntervention } from "../controllers/intervention.controller.js";
 const router = Router();
 
 router.post(
@@ -40,6 +40,23 @@ router.patch(
   authorizeRoles("technicien"),
   validate({ params: interventionIdSchema }),
   acceptIntervention
+);
+
+
+router.patch(
+  "/:id/demarrer",
+  verifyToken,
+  authorizeRoles("technicien"),
+  validate({ params: interventionIdSchema }),
+  startIntervention
+);
+
+router.patch(
+  "/:id/terminer",
+  verifyToken,
+  authorizeRoles("technicien"),
+  validate({ params: interventionIdSchema }),
+  finishIntervention
 );
 
 

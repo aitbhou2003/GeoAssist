@@ -1,8 +1,10 @@
 import {
     acceptInterventionService,
   createInterventionService,
+  finishInterventionService,
   getInterventionsService,
   getNearbyInterventionsService,
+  startInterventionService,
 } from "../services/intervemtion.service.js";
 
 export async function storeIntervention(req, res, next) {
@@ -84,6 +86,48 @@ export async function acceptIntervention(req, res, next) {
     return res.status(200).json({
       success: true,
       message: "Intervention prise en charge avec succès",
+      data: intervention,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function startIntervention(req, res, next) {
+  try {
+    const technicienId = req.user.userId;
+    const interventionId = req.params.id;
+
+    const intervention = await startInterventionService(
+      technicienId,
+      interventionId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Intervention démarrée avec succès",
+      data: intervention,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function finishIntervention(req, res, next) {
+  try {
+    const technicienId = req.user.userId;
+    const interventionId = req.params.id;
+
+    const intervention = await finishInterventionService(
+      technicienId,
+      interventionId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Intervention terminée avec succès",
       data: intervention,
     });
   } catch (error) {

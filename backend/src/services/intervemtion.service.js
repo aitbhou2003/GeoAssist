@@ -1,4 +1,4 @@
-import { claimIntervention, createIntervention, findInterventions, findNearbyInterventions, hasActiveIntervention } from "../repository/intervention.repository.js";
+import { claimIntervention, createIntervention, findInterventionById, findInterventions, findNearbyInterventions, hasActiveIntervention, updateInterventionStatus } from "../repository/intervention.repository.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
 import { findTechnicienById, findTechnicienLocationById } from "../repository/technicien.repository.js";
@@ -131,4 +131,88 @@ export async function acceptInterventionService(
   }
 
   return intervention;
+}
+
+
+export async function startInterventionService(
+  technicienId,
+  interventionId
+) {
+  const intervention = await findInterventionById(interventionId);
+
+  if (!intervention) {
+    throw new AppError("Intervention introuvable", 404);
+  }
+
+  if (intervention.technicien?.toString() !== technicienId) {
+    throw new AppError(
+      "Vous n'êtes pas affecté à cette intervention",
+      403
+    );
+  }
+
+  if (intervention.statut !== "affectee") {
+    throw new AppError(
+      "Cette intervention ne peut pas être démarrée",
+      409
+    );
+  }
+
+  const updatedIntervention = await updateInterventionStatus(
+    interventionId,
+    technicienId,
+    "affectee",
+    "en_cours"
+  );
+
+  if (!updatedIntervention) {
+    throw new AppError(
+      "Le statut de l'intervention a changé, veuillez réessayer",
+      409
+    );
+  }
+
+  return updatedIntervention;
+}
+
+
+export async function finishInterventionService(
+  technicienId,
+  interventionId
+) {
+  const intervention = await findInterventionById(interventionId);
+
+  if (!intervention) {
+    throw new AppError("Intervention introuvable", 404);
+  }
+
+  if (intervention.technicien?.toString() !== technicienId) {
+    throw new AppError(
+      "Vous n'êtes pas affecté à cette intervention",
+      403
+    );
+  }
+
+  if (intervention.statut !== "en_cours") {
+    throw new AppError(
+      "Cette intervention ne peut pas être terminée",
+      409
+    );
+  }
+
+  const updatedIntervention = await updateInterventionStatus(
+    interventionId,
+    technicienId,
+    "en_cours",
+    "terminee"
+  );
+
+  if (!updatedIntervention) {
+    throw new AppError(
+      "Le statut de l'intervention a changé, veuillez réessayer",
+      409
+    );
+  }
+
+  return updatedIntervention;
 }

@@ -117,3 +117,49 @@ export async function claimIntervention(interventionId, technicienId) {
     .populate("secteur", "code libelle")
     .populate("technicien", "nom email");
 }
+
+
+export async function findInterventionById(interventionId) {
+  return await Intervention.findById(interventionId);
+}
+
+
+export async function updateInterventionStatus(
+  interventionId,
+  technicienId,
+  currentStatus,
+  newStatus
+) {
+  const updateData = {
+    statut: newStatus,
+  };
+
+  if (newStatus === "terminee") {
+    updateData.dateCloture = new Date();
+  }
+
+  return await Intervention.findOneAndUpdate(
+    {
+      _id: interventionId,
+      technicien: technicienId,
+      statut: currentStatus,
+    },
+    {
+      $set: updateData,
+      $push: {
+        historique: {
+          statut: newStatus,
+          acteur: technicienId,
+          date: new Date(),
+        },
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  )
+    .populate("site", "nom adresse")
+    .populate("secteur", "code libelle")
+    .populate("technicien", "nom email");
+}
