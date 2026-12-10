@@ -1,6 +1,7 @@
 import {
   createInterventionService,
   getInterventionsService,
+  getNearbyInterventionsService,
 } from "../services/intervemtion.service.js";
 
 export async function storeIntervention(req, res, next) {
@@ -38,6 +39,27 @@ export async function getMyInterventions(req, res, next) {
       success: true,
       count: interventions.length,
       message: "Interventions recuperees avec succes",
+      data: interventions,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function getNearbyInterventions(req, res, next) {
+  try {
+    const technicienId = req.user.userId;
+    const rayon = req.query.rayon;
+
+    const interventions = await getNearbyInterventionsService(
+      technicienId,
+      rayon
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Interventions proches récupérées avec succès",
       data: interventions,
     });
   } catch (error) {

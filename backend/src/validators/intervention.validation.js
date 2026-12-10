@@ -21,3 +21,12 @@ export const getInterventionsSchema = Joi.object({
     .hex()
     .length(24),
 }).unknown(false);
+
+
+
+export const getNearbyInterventionsSchema = Joi.object({
+  rayon: Joi.number()
+    .min(0.1)
+    .max(50)
+    .required(),
+}).unknown(false);
