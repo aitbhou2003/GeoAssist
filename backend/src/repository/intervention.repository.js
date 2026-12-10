@@ -195,3 +195,29 @@ export async function addNoteToIntervention(
     .populate("technicien", "nom email")
     .populate("notes.auteur", "nom email");
 }
+
+
+export async function findInterventionHistory(
+  interventionId,
+  userId,
+  userRole
+) {
+  const filters = {
+    _id: interventionId,
+  };
+
+  if (userRole === "client") {
+    filters.client = userId;
+  } else if (userRole === "technicien") {
+    filters.technicien = userId;
+  }
+
+  return await Intervention.findOne(filters)
+    .select("titre statut client technicien site secteur historique notes dateCloture createdAt")
+    .populate("client", "nom email")
+    .populate("technicien", "nom email")
+    .populate("site", "nom adresse")
+    .populate("secteur", "code libelle")
+    .populate("historique.acteur", "nom email")
+    .populate("notes.auteur", "nom email");
+}

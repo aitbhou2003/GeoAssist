@@ -3,6 +3,7 @@ import {
   addNoteService,
   createInterventionService,
   finishInterventionService,
+  getInterventionHistoryService,
   getInterventionsService,
   getNearbyInterventionsService,
   startInterventionService,
@@ -153,6 +154,29 @@ export async function addNote(req, res, next) {
     return res.status(201).json({
       success: true,
       message: "Note ajoutée avec succès",
+      data: intervention,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+export async function getInterventionHistory(req, res, next) {
+  try {
+    const userId = req.user.userId;
+    const userRole = req.user.userRole;
+    const interventionId = req.params.id;
+
+    const intervention = await getInterventionHistoryService(
+      interventionId,
+      userId,
+      userRole
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Historique récupéré avec succès",
       data: intervention,
     });
   } catch (error) {

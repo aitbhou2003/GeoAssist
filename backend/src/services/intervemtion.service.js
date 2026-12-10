@@ -1,4 +1,4 @@
-import { addNoteToIntervention, claimIntervention, createIntervention, findInterventionById, findInterventions, findNearbyInterventions, hasActiveIntervention, updateInterventionStatus } from "../repository/intervention.repository.js";
+import { addNoteToIntervention, claimIntervention, createIntervention, findInterventionById, findInterventionHistory, findInterventions, findNearbyInterventions, hasActiveIntervention, updateInterventionStatus } from "../repository/intervention.repository.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
 import { findTechnicienById, findTechnicienLocationById } from "../repository/technicien.repository.js";
@@ -254,4 +254,30 @@ export async function addNoteService(technicienId, interventionId, text) {
   }
 
   return updatedIntervention;
+}
+
+
+export async function getInterventionHistoryService(
+  interventionId,
+  userId,
+  userRole
+) {
+  if (!["client", "technicien"].includes(userRole)) {
+    throw new AppError("Accès non autorisé", 403);
+  }
+
+  const intervention = await findInterventionHistory(
+    interventionId,
+    userId,
+    userRole
+  );
+
+  if (!intervention) {
+    throw new AppError(
+      "Intervention introuvable ou accès non autorisé",
+      404
+    );
+  }
+
+  return intervention;
 }

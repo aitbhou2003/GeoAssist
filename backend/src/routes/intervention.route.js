@@ -4,8 +4,23 @@ import {
   verifyToken,
 } from "../middlewares/verify.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { addNoteSchema, createInterventionSchema, getInterventionsSchema, getNearbyInterventionsSchema, interventionIdSchema } from "../validators/intervention.validation.js";
-import { acceptIntervention, addNote, finishIntervention, getMyInterventions, getNearbyInterventions, startIntervention, storeIntervention } from "../controllers/intervention.controller.js";
+import {
+  addNoteSchema,
+  createInterventionSchema,
+  getInterventionsSchema,
+  getNearbyInterventionsSchema,
+  interventionIdSchema,
+} from "../validators/intervention.validation.js";
+import {
+  acceptIntervention,
+  addNote,
+  finishIntervention,
+  getInterventionHistory,
+  getMyInterventions,
+  getNearbyInterventions,
+  startIntervention,
+  storeIntervention,
+} from "../controllers/intervention.controller.js";
 const router = Router();
 
 router.post(
@@ -16,22 +31,20 @@ router.post(
   storeIntervention,
 );
 
-
 router.get(
   "/",
   verifyToken,
   authorizeRoles("client", "technicien"),
-  validate({query : getInterventionsSchema}),
-  getMyInterventions
+  validate({ query: getInterventionsSchema }),
+  getMyInterventions,
 );
-
 
 router.get(
   "/proches",
   verifyToken,
   authorizeRoles("technicien"),
-  validate({query:getNearbyInterventionsSchema}),
-  getNearbyInterventions
+  validate({ query: getNearbyInterventionsSchema }),
+  getNearbyInterventions,
 );
 
 router.patch(
@@ -39,16 +52,15 @@ router.patch(
   verifyToken,
   authorizeRoles("technicien"),
   validate({ params: interventionIdSchema }),
-  acceptIntervention
+  acceptIntervention,
 );
-
 
 router.patch(
   "/:id/demarrer",
   verifyToken,
   authorizeRoles("technicien"),
   validate({ params: interventionIdSchema }),
-  startIntervention
+  startIntervention,
 );
 
 router.patch(
@@ -56,7 +68,7 @@ router.patch(
   verifyToken,
   authorizeRoles("technicien"),
   validate({ params: interventionIdSchema }),
-  finishIntervention
+  finishIntervention,
 );
 
 router.post(
@@ -67,8 +79,17 @@ router.post(
     params: interventionIdSchema,
     body: addNoteSchema,
   }),
-  addNote
+  addNote,
 );
 
+router.get(
+  "/:id/historique",
+  verifyToken,
+  authorizeRoles("client", "technicien"),
+  validate({
+    params: interventionIdSchema,
+  }),
+  getInterventionHistory,
+);
 
-export default router
+export default router;
