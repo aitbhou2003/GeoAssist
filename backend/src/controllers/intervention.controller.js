@@ -1,5 +1,6 @@
 import {
     acceptInterventionService,
+  addNoteService,
   createInterventionService,
   finishInterventionService,
   getInterventionsService,
@@ -128,6 +129,30 @@ export async function finishIntervention(req, res, next) {
     return res.status(200).json({
       success: true,
       message: "Intervention terminée avec succès",
+      data: intervention,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
+
+export async function addNote(req, res, next) {
+  try {
+    const technicienId = req.user.userId;
+    const interventionId = req.params.id;
+    const { text } = req.body;
+
+    const intervention = await addNoteService(
+      technicienId,
+      interventionId,
+      text
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Note ajoutée avec succès",
       data: intervention,
     });
   } catch (error) {

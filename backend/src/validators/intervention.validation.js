@@ -35,3 +35,12 @@ export const getNearbyInterventionsSchema = Joi.object({
 export const interventionIdSchema = Joi.object({
   id: Joi.string().hex().length(24).required(),
 }).unknown(false);
+
+
+export const addNoteSchema = Joi.object({
+  text: Joi.string()
+    .trim()
+    .min(1)
+    .max(1000)
+    .required(),
+}).unknown(false);

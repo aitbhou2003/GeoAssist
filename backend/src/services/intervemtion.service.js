@@ -1,4 +1,4 @@
-import { claimIntervention, createIntervention, findInterventionById, findInterventions, findNearbyInterventions, hasActiveIntervention, updateInterventionStatus } from "../repository/intervention.repository.js";
+import { addNoteToIntervention, claimIntervention, createIntervention, findInterventionById, findInterventions, findNearbyInterventions, hasActiveIntervention, updateInterventionStatus } from "../repository/intervention.repository.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
 import { findTechnicienById, findTechnicienLocationById } from "../repository/technicien.repository.js";
@@ -210,6 +210,45 @@ export async function finishInterventionService(
   if (!updatedIntervention) {
     throw new AppError(
       "Le statut de l'intervention a changé, veuillez réessayer",
+      409
+    );
+  }
+
+  return updatedIntervention;
+}
+
+
+
+export async function addNoteService(technicienId, interventionId, text) {
+  const intervention = await findInterventionById(interventionId);
+
+  if (!intervention) {
+    throw new AppError("Intervention introuvable", 404);
+  }
+
+  if (intervention.technicien?.toString() !== technicienId) {
+    throw new AppError(
+      "Vous n'êtes pas affecté à cette intervention",
+      403
+    );
+  }
+
+  if (!["affectee", "en_cours"].includes(intervention.statut)) {
+    throw new AppError(
+      "Impossible d'ajouter une note à une intervention terminée",
+      409
+    );
+  }
+
+  const updatedIntervention = await addNoteToIntervention(
+    interventionId,
+    technicienId,
+    text
+  );
+
+  if (!updatedIntervention) {
+    throw new AppError(
+      "Impossible d'ajouter la note, le statut de l'intervention a changé",
       409
     );
   }

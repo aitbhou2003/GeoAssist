@@ -163,3 +163,35 @@ export async function updateInterventionStatus(
     .populate("secteur", "code libelle")
     .populate("technicien", "nom email");
 }
+
+
+
+export async function addNoteToIntervention(
+  interventionId,
+  technicienId,
+  text
+) {
+  return await Intervention.findOneAndUpdate(
+    {
+      _id: interventionId,
+      technicien: technicienId,
+      statut: { $in: ["affectee", "en_cours"] },
+    },
+    {
+      $push: {
+        notes: {
+          text,
+          auteur: technicienId,
+        },
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  )
+    .populate("site", "nom adresse")
+    .populate("secteur", "code libelle")
+    .populate("technicien", "nom email")
+    .populate("notes.auteur", "nom email");
+}
