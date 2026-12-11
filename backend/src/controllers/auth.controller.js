@@ -1,6 +1,7 @@
 import { getMeService, loginService } from "../services/auth.service.js";
 
 export async function login(req, res, next) {
+  console.log("test");
   
   try {
     const { email, password } = req.body;
