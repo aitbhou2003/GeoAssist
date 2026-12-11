@@ -237,6 +237,12 @@ async function seedSites(users) {
       throw new Error(`Secteur introuvable ou inactif : ${commune.code}`);
     }
 
+    const feature = geoJSON.features.find(
+      (f) => f.properties.code === commune.code,
+    );
+    if (!feature) {
+      throw new Error(`Feature GeoJSON introuvable : ${commune.code}`);
+    }
     const coordinates = getCommuneCenter(secteur.geometry);
 
     sites.push({
@@ -265,6 +271,22 @@ async function seedInterventions(users, sites) {
     { statut: "a_prendre_en_charge", site: 0, client: "client1", daysAgo: 1 },
     { statut: "a_prendre_en_charge", site: 1, client: "client1", daysAgo: 2 },
     { statut: "a_prendre_en_charge", site: 3, client: "client2", daysAgo: 3 },
+    { statut: "a_prendre_en_charge", site: 2, client: "client1", daysAgo: 4 },
+    { statut: "a_prendre_en_charge", site: 5, client: "client2", daysAgo: 5 },
+    {
+      statut: "affectee",
+      site: 4,
+      client: "client2",
+      tech: "tech2",
+      daysAgo: 6,
+    },
+    {
+      statut: "en_cours",
+      site: 0,
+      client: "client1",
+      tech: "tech1",
+      daysAgo: 7,
+    },
 
     {
       statut: "affectee",

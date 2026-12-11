@@ -63,7 +63,7 @@ export async function findNearbyInterventions(location, rayon) {
         description: 1,
         statut: 1,
         location: 1,
-        distance: 1,
+        distance: { $round: [{ $divide: ["$distance", 1000] }, 2] },
         createdAt: 1,
 
         "site._id": 1,
@@ -77,7 +77,6 @@ export async function findNearbyInterventions(location, rayon) {
     },
   ]);
 }
-
 
 export async function hasActiveIntervention(technicienId) {
   return await Intervention.exists({
@@ -111,24 +110,22 @@ export async function claimIntervention(interventionId, technicienId) {
     {
       new: true,
       runValidators: true,
-    }
+    },
   )
     .populate("site", "nom adresse")
     .populate("secteur", "code libelle")
     .populate("technicien", "nom email");
 }
 
-
 export async function findInterventionById(interventionId) {
   return await Intervention.findById(interventionId);
 }
-
 
 export async function updateInterventionStatus(
   interventionId,
   technicienId,
   currentStatus,
-  newStatus
+  newStatus,
 ) {
   const updateData = {
     statut: newStatus,
@@ -157,24 +154,26 @@ export async function updateInterventionStatus(
     {
       new: true,
       runValidators: true,
-    }
+    },
   )
     .populate("site", "nom adresse")
     .populate("secteur", "code libelle")
     .populate("technicien", "nom email");
 }
 
-
-
 export async function addNoteToIntervention(
   interventionId,
-  technicienId,
-  text
+  userId,
+  userRole,
+  text,
 ) {
+  const ownerFilter =
+    userRole === "client" ? { client: userId } : { technicien: userId };
+
   return await Intervention.findOneAndUpdate(
     {
       _id: interventionId,
-      technicien: technicienId,
+      ...ownerFilter,
       statut: { $in: ["affectee", "en_cours"] },
     },
     {
@@ -188,7 +187,7 @@ export async function addNoteToIntervention(
     {
       new: true,
       runValidators: true,
-    }
+    },
   )
     .populate("site", "nom adresse")
     .populate("secteur", "code libelle")
@@ -196,11 +195,10 @@ export async function addNoteToIntervention(
     .populate("notes.auteur", "nom email");
 }
 
-
 export async function findInterventionHistory(
   interventionId,
   userId,
-  userRole
+  userRole,
 ) {
   const filters = {
     _id: interventionId,
@@ -213,7 +211,9 @@ export async function findInterventionHistory(
   }
 
   return await Intervention.findOne(filters)
-    .select("titre statut client technicien site secteur historique notes dateCloture createdAt")
+    .select(
+      "titre statut client technicien site secteur historique notes dateCloture createdAt",
+    )
     .populate("client", "nom email")
     .populate("technicien", "nom email")
     .populate("site", "nom adresse")

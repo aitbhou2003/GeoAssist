@@ -17,3 +17,8 @@ export const updateTechnicienLocationSchema = Joi.object({
 })
   .min(1)
   .unknown(false);
+
+
+export const updateTechnicienDisponibiliteSchema = Joi.object({
+  disponible: Joi.boolean().required(),
+}).unknown(false);

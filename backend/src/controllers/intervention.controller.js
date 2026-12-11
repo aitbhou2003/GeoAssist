@@ -1,5 +1,5 @@
 import {
-    acceptInterventionService,
+  acceptInterventionService,
   addNoteService,
   createInterventionService,
   finishInterventionService,
@@ -51,7 +51,6 @@ export async function getMyInterventions(req, res, next) {
   }
 }
 
-
 export async function getNearbyInterventions(req, res, next) {
   try {
     const technicienId = req.user.userId;
@@ -59,7 +58,7 @@ export async function getNearbyInterventions(req, res, next) {
 
     const interventions = await getNearbyInterventionsService(
       technicienId,
-      rayon
+      rayon,
     );
 
     return res.status(200).json({
@@ -72,9 +71,6 @@ export async function getNearbyInterventions(req, res, next) {
   }
 }
 
-
-
-
 export async function acceptIntervention(req, res, next) {
   try {
     const technicienId = req.user.userId;
@@ -82,7 +78,7 @@ export async function acceptIntervention(req, res, next) {
 
     const intervention = await acceptInterventionService(
       technicienId,
-      interventionId
+      interventionId,
     );
 
     return res.status(200).json({
@@ -95,7 +91,6 @@ export async function acceptIntervention(req, res, next) {
   }
 }
 
-
 export async function startIntervention(req, res, next) {
   try {
     const technicienId = req.user.userId;
@@ -103,7 +98,7 @@ export async function startIntervention(req, res, next) {
 
     const intervention = await startInterventionService(
       technicienId,
-      interventionId
+      interventionId,
     );
 
     return res.status(200).json({
@@ -116,7 +111,6 @@ export async function startIntervention(req, res, next) {
   }
 }
 
-
 export async function finishIntervention(req, res, next) {
   try {
     const technicienId = req.user.userId;
@@ -124,7 +118,7 @@ export async function finishIntervention(req, res, next) {
 
     const intervention = await finishInterventionService(
       technicienId,
-      interventionId
+      interventionId,
     );
 
     return res.status(200).json({
@@ -137,18 +131,18 @@ export async function finishIntervention(req, res, next) {
   }
 }
 
-
-
 export async function addNote(req, res, next) {
   try {
-    const technicienId = req.user.userId;
+    const userId = req.user.userId;
+    const userRole = req.user.userRole;
     const interventionId = req.params.id;
     const { text } = req.body;
 
     const intervention = await addNoteService(
-      technicienId,
       interventionId,
-      text
+      userId,
+      userRole,
+      text,
     );
 
     return res.status(201).json({
@@ -161,7 +155,6 @@ export async function addNote(req, res, next) {
   }
 }
 
-
 export async function getInterventionHistory(req, res, next) {
   try {
     const userId = req.user.userId;
@@ -171,7 +164,7 @@ export async function getInterventionHistory(req, res, next) {
     const intervention = await getInterventionHistoryService(
       interventionId,
       userId,
-      userRole
+      userRole,
     );
 
     return res.status(200).json({

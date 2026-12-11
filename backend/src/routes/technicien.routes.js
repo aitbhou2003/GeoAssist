@@ -1,8 +1,12 @@
 import express from "express";
-
-import { updateMyLocation } from "../controllers/technicien.controller.js";
-
-import { updateTechnicienLocationSchema } from "../validators/technicien.validator.js";
+import {
+  updateMyDisponibilite,
+  updateMyLocation,
+} from "../controllers/technicien.controller.js";
+import {
+  updateTechnicienDisponibiliteSchema,
+  updateTechnicienLocationSchema,
+} from "../validators/technicien.validator.js";
 import {
   authorizeRoles,
   verifyToken,
@@ -17,6 +21,22 @@ router.patch(
   authorizeRoles("technicien"),
   validate({ body: updateTechnicienLocationSchema }),
   updateMyLocation,
+);
+
+router.patch(
+  "/me/position",
+  verifyToken,
+  authorizeRoles("technicien"),
+  validate({ body: updateTechnicienLocationSchema }),
+  updateMyLocation,
+);
+
+router.patch(
+  "/me/disponibilite",
+  verifyToken,
+  authorizeRoles("technicien"),
+  validate({ body: updateTechnicienDisponibiliteSchema }),
+  updateMyDisponibilite,
 );
 
 export default router;

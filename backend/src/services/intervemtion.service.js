@@ -30,7 +30,7 @@ export async function createInterventionService(interventionData, clientId) {
     secteur: site.secteur._id,
     location: site.location,
     statut: "a_prendre_en_charge",
-    history: [
+    historique: [
       {
         statut: "a_prendre_en_charge",
         acteur: clientId,
@@ -73,10 +73,25 @@ export async function getNearbyInterventionsService(technicienId, rayon) {
     throw new AppError("Technicien introuvable", 404);
   }
 
+  if (!technicien.disponible) {
+    throw new AppError(
+      "Vous devez être disponible pour rechercher des interventions",
+      403
+    );
+  }
+
   if (!technicien.location) {
     throw new AppError(
       "Vous devez partager votre position avant de rechercher des interventions",
       400
+    );
+  }
+
+  const hasActiveMission = await hasActiveIntervention(technicienId);
+  if (hasActiveMission) {
+    throw new AppError(
+      "Vous avez déjà une intervention active",
+      409
     );
   }
 
@@ -219,19 +234,26 @@ export async function finishInterventionService(
 
 
 
-export async function addNoteService(technicienId, interventionId, text) {
+export async function addNoteService(userId,userRole, interventionId, text) {
   const intervention = await findInterventionById(interventionId);
 
   if (!intervention) {
     throw new AppError("Intervention introuvable", 404);
   }
 
-  if (intervention.technicien?.toString() !== technicienId) {
+  const isClientAuteur =
+    userRole === "client" && intervention.client?.toString() === userId.toString();
+  const isTechnicienAffecte =
+    userRole === "technicien" &&
+    intervention.technicien?.toString() === userId.toString();
+  if (!isClientAuteur && !isTechnicienAffecte) {
     throw new AppError(
-      "Vous n'êtes pas affecté à cette intervention",
+      "Vous n'êtes pas autorisé à ajouter une note à cette intervention",
       403
     );
   }
+
+
 
   if (!["affectee", "en_cours"].includes(intervention.statut)) {
     throw new AppError(
@@ -242,7 +264,8 @@ export async function addNoteService(technicienId, interventionId, text) {
 
   const updatedIntervention = await addNoteToIntervention(
     interventionId,
-    technicienId,
+    userId,
+    userRole,
     text
   );
 

@@ -74,7 +74,7 @@ router.patch(
 router.post(
   "/:id/notes",
   verifyToken,
-  authorizeRoles("technicien"),
+  authorizeRoles("technicien","client"),
   validate({
     params: interventionIdSchema,
     body: addNoteSchema,
