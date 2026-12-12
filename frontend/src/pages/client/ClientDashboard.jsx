@@ -54,9 +54,10 @@ function ClientDashboard() {
           <button className="btn btn-outline-danger" onClick={logout}>
             Déconnexion
           </button>
+          <Link to="/client/interventions/nouveau" className="btn btn-success">
+            Signaler une panne
+          </Link>
         </div>
-
-
       </div>
 
       <h4 className="mb-3">Carte des secteurs et de mes sites</h4>
