@@ -57,6 +57,9 @@ function ClientDashboard() {
           <Link to="/client/interventions/nouveau" className="btn btn-success">
             Signaler une panne
           </Link>
+          <Link to="/client/interventions" className="btn btn-outline-primary">
+            Mes signalements
+          </Link>
         </div>
       </div>
 

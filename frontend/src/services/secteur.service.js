@@ -10,3 +10,9 @@ export async function getActiveSecteurs() {
 
   return response.data;
 }
+
+
+export async function getAllSecteurs() {
+  const response = await api.get("/secteurs");
+  return response.data;
+}

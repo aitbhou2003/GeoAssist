@@ -18,7 +18,7 @@ export async function createInterventionService(interventionData, clientId) {
 
   const secteur = await findSecteurById(site.secteur);
 
-  if (!secteur || secteur.actif === false) {
+  if (!secteur || secteur.actif !== true) {
     throw new AppError("secteur introuvalbe ou disactif", 400);
   }
 

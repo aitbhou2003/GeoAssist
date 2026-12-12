@@ -4,3 +4,14 @@ export async function createIntervention(interventionData) {
   const response = await api.post("/interventions", interventionData);
   return response.data;
 }
+
+
+export async function getMyInterventions(filters = {}) {
+  const response = await api.get("/interventions", { params: filters });
+  return response.data;
+}
+
+export async function getInterventionDetails(id) {
+  const response = await api.get(`/interventions/${id}/historique`);
+  return response.data;
+}
