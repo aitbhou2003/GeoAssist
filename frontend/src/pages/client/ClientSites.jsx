@@ -48,12 +48,12 @@ export default function ClientSites() {
   };
 
   useEffect(() => {
-  const fetchData = async () => {
-    await loadData();
-  };
+    const fetchData = async () => {
+      await loadData();
+    };
 
-  fetchData();
-}, []);
+    fetchData();
+  }, []);
 
   const handleEdit = (site) => {
     setEditingSite(site);
@@ -101,7 +101,10 @@ export default function ClientSites() {
         }
 
         const [oldLng, oldLat] = editingSite.location.coordinates;
-        if (selectedPosition.lng !== oldLng || selectedPosition.lat !== oldLat) {
+        if (
+          selectedPosition.lng !== oldLng ||
+          selectedPosition.lat !== oldLat
+        ) {
           payload.location = {
             type: "Point",
             coordinates: [selectedPosition.lng, selectedPosition.lat],
@@ -128,7 +131,8 @@ export default function ClientSites() {
     } catch (err) {
       setFeedback({
         type: "danger",
-        message: err.response?.data?.message || "Erreur lors de l'enregistrement",
+        message:
+          err.response?.data?.message || "Erreur lors de l'enregistrement",
       });
     }
   };
@@ -156,12 +160,16 @@ export default function ClientSites() {
           <div className="card shadow-sm border-0">
             <div className="card-body">
               <h5 className="card-title mb-3">
-                {editingSite ? `Modifier : ${editingSite.nom}` : "Créer un site"}
+                {editingSite
+                  ? `Modifier : ${editingSite.nom}`
+                  : "Créer un site"}
               </h5>
 
               <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className="mb-3">
-                  <label className="form-label fw-semibold small">Nom du site</label>
+                  <label className="form-label fw-semibold small">
+                    Nom du site
+                  </label>
                   <input
                     type="text"
                     className={`form-control ${errors.nom ? "is-invalid" : ""}`}
@@ -174,7 +182,9 @@ export default function ClientSites() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label fw-semibold small">Adresse</label>
+                  <label className="form-label fw-semibold small">
+                    Adresse
+                  </label>
                   <input
                     type="text"
                     className={`form-control ${errors.adresse ? "is-invalid" : ""}`}
@@ -182,12 +192,16 @@ export default function ClientSites() {
                     {...register("adresse")}
                   />
                   {errors.adresse && (
-                    <div className="invalid-feedback">{errors.adresse.message}</div>
+                    <div className="invalid-feedback">
+                      {errors.adresse.message}
+                    </div>
                   )}
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label fw-semibold small">Secteur actif</label>
+                  <label className="form-label fw-semibold small">
+                    Secteur actif
+                  </label>
                   <select
                     className={`form-select ${errors.secteur ? "is-invalid" : ""}`}
                     {...register("secteur")}
@@ -200,7 +214,9 @@ export default function ClientSites() {
                     ))}
                   </select>
                   {errors.secteur && (
-                    <div className="invalid-feedback">{errors.secteur.message}</div>
+                    <div className="invalid-feedback">
+                      {errors.secteur.message}
+                    </div>
                   )}
                 </div>
 
@@ -245,6 +261,7 @@ export default function ClientSites() {
               sites={sites}
               selectedPosition={selectedPosition}
               onSelectPosition={setSelectedPosition}
+              onEditSite={handleEdit}
             />
           )}
         </div>
@@ -254,7 +271,9 @@ export default function ClientSites() {
         <div className="card-body">
           <h5 className="mb-3">Mes sites ({sites.length})</h5>
           {sites.length === 0 ? (
-            <div className="alert alert-light border mb-0">Aucun site enregistré.</div>
+            <div className="alert alert-light border mb-0">
+              Aucun site enregistré.
+            </div>
           ) : (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">

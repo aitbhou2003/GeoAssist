@@ -67,6 +67,7 @@ function ClientMap({
   sites,
   selectedPosition = null,
   onSelectPosition = null,
+  onEditSite = null,
   disablePick = false,
 }) {
   const activeSecteurs = secteurs.filter(
@@ -155,6 +156,14 @@ function ClientMap({
                 <br />
                 Secteur : {site.secteur?.libelle || "Non renseigné"}
               </div>
+              <br />
+              <button
+                type="button"
+                className="btn btn-sm btn-primary mt-2"
+                onClick={() => onEditSite?.(site)}
+              >
+                Modifier ce site
+              </button>
             </Popup>
           </CircleMarker>
         );
