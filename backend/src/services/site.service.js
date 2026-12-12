@@ -1,5 +1,5 @@
 import { existsInterventionBySite } from "../repository/intervention.repository.js";
-import { findSecteurById } from "../repository/secteurs.repository.js";
+import { findActiveSecteurContainingPoint, findSecteurById } from "../repository/secteurs.repository.js";
 import {
   createSite,
   findSiteById,
@@ -13,9 +13,11 @@ export async function getSitesByClient(clientId) {
 }
 
 export async function createSiteService(siteData, clientId) {
-  const secteur = await findSecteurById(siteData.secteur);
-
-  if (!secteur || secteur.actif !== true) {
+  const secteur = await findActiveSecteurContainingPoint(
+    siteData.secteur,
+    siteData.location,
+  );
+  if (!secteur) {
     throw new AppError("Secteur introuvable ou inactif", 400);
   }
 
@@ -41,7 +43,6 @@ export async function updateSiteService(siteId, clientId, siteData) {
 
   const interventionExists = await existsInterventionBySite(site._id);
   console.log(interventionExists);
-  
 
   const secteurChnaged =
     siteData.secteur && siteData.secteur !== site.secteur.toString();

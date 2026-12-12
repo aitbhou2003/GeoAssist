@@ -1,97 +1,78 @@
-
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
-import { useAuth } from "../../context/useAuth";
-
+import { Link } from "react-router-dom";
+import ClientMap from "../../components/client/ClientMap";
 import { getActiveSecteurs } from "../../services/secteur.service";
 import { getMySites } from "../../services/site.service";
+import { useAuth } from "../../context/useAuth";
 
-import SecteurList from "../../components/client/SecteurList";
-import SiteList from "../../components/client/SiteList";
-import Loading from "../../components/common/Loading";
-
-export default function ClientDashboard() {
+function ClientDashboard() {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
 
   const [secteurs, setSecteurs] = useState([]);
   const [sites, setSites] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    async function fetchDashboardData() {
+    async function fetchMapData() {
       try {
+        setLoading(true);
         setError("");
 
-       const secteursResponse = await getActiveSecteurs()
-       const sitesResponse = await getMySites()
+        const secteursResponse = await getActiveSecteurs();
+        const sitesResponse = await getMySites();
 
         setSecteurs(secteursResponse.data);
         setSites(sitesResponse.data);
-      } catch (error) {
-        console.error(error);
-
+      } catch (err) {
         setError(
-          error.response?.data?.message ||
-          "Impossible de charger les données."
+          err.response?.data?.message ||
+            "Erreur lors du chargement de la carte",
         );
       } finally {
         setLoading(false);
       }
     }
 
-    fetchDashboardData();
+    fetchMapData();
   }, []);
 
-  async function handleLogout() {
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      console.error("Logout failed:", error);
-    }
-  }
-
   return (
-    <div className="container py-5">
-      <div className="d-flex justify-content-between align-items-center mb-5">
+    <div className="container-fluid p-4">
+      <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1>Bienvenue {user?.nom}</h1>
-          <p className="text-muted">
-            Votre espace client GeoAssist
+          <h2>Mon espace client</h2>
+          <p className="text-muted mb-0">
+            Bienvenue {user?.nom || user?.email}
           </p>
         </div>
 
-        <button
-          className="btn btn-danger"
-          onClick={handleLogout}
-        >
-          Déconnexion
-        </button>
+        <div className="d-flex gap-2">
+          <Link to="/client/sites" className="btn btn-primary">
+            Gérer mes sites
+          </Link>
+          <button className="btn btn-outline-danger" onClick={logout}>
+            Déconnexion
+          </button>
+        </div>
+
+
       </div>
 
-      {loading ? (
-        <Loading />
-      ) : error ? (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      ) : (
-        <>
-          <section className="mb-5">
-            <h3 className="mb-3">Secteurs actifs</h3>
-            <SecteurList secteurs={secteurs} />
-          </section>
+      <h4 className="mb-3">Carte des secteurs et de mes sites</h4>
 
-          <section>
-            <h3 className="mb-3">Mes sites</h3>
-            <SiteList sites={sites} />
-          </section>
-        </>
+      {loading && (
+        <div className="text-center p-5">
+          <div className="spinner-border" role="status" />
+          <p>Chargement de la carte...</p>
+        </div>
       )}
+
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      {!loading && !error && <ClientMap secteurs={secteurs} sites={sites} />}
     </div>
   );
 }
+
+export default ClientDashboard;

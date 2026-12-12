@@ -1,4 +1,3 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
@@ -6,6 +5,7 @@ import ClientDashboard from "../pages/client/ClientDashboard";
 import TechnicienDashboard from "../pages/technicien/TechnicienDashboard";
 
 import ProtectedRoute from "./ProtectedRoute";
+import ClientSites from "../pages/client/ClientSites";
 
 export default function AppRouter() {
   return (
@@ -14,6 +14,7 @@ export default function AppRouter() {
 
       <Route element={<ProtectedRoute allowedRoles={["client"]} />}>
         <Route path="/client" element={<ClientDashboard />} />
+        <Route path="/client/sites" element={<ClientSites />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["technicien"]} />}>

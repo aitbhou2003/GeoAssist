@@ -14,3 +14,16 @@ export async function getAllSecteursRepository(actif) {
 export async function findSecteurById(id) {
   return await Secteur.findById(id);
 }
+
+
+export async function findActiveSecteurContainingPoint(secteurId, location) {
+  return await Secteur.findOne({
+    _id: secteurId,
+    actif: true,
+    geometry: {
+      $geoIntersects: {
+        $geometry: location,
+      },
+    },
+  });
+}
