@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getInterventionDetails } from "../../services/intervention.service";
+import InterventionNotes from "../../components/common/InterventionNotes";
 
 const statuts = {
   a_prendre_en_charge: "À prendre en charge",
@@ -40,7 +41,10 @@ export default function ClientInterventionDetails() {
 
   return (
     <div className="container p-4">
-      <Link to="/client/interventions" className="btn btn-outline-secondary mb-4">
+      <Link
+        to="/client/interventions"
+        className="btn btn-outline-secondary mb-4"
+      >
         Retour aux signalements
       </Link>
 
@@ -80,6 +84,11 @@ export default function ClientInterventionDetails() {
       ) : (
         <p>Aucun historique disponible.</p>
       )}
+      <InterventionNotes
+        interventionId={intervention._id}
+        initialNotes={intervention.notes || []}
+        canAdd={intervention.statut !== "terminee"}
+      />
     </div>
   );
 }

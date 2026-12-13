@@ -140,9 +140,9 @@ export async function addNote(req, res, next) {
     const { text } = req.body;
 
     const intervention = await addNoteService(
-      interventionId,
       userId,
       userRole,
+      interventionId,
       text,
     );
 

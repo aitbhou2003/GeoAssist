@@ -40,3 +40,8 @@ export async function finishIntervention(id) {
   const response = await api.patch(`/interventions/${id}/terminer`);
   return response.data;
 }
+
+export async function addInterventionNote(id, text) {
+  const response = await api.post(`/interventions/${id}/notes`, { text });
+  return response.data;
+}

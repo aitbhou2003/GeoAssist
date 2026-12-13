@@ -175,13 +175,13 @@ export async function addNoteToIntervention(
     {
       _id: interventionId,
       ...ownerFilter,
-      statut: { $in: ["affectee", "en_cours"] },
+      statut: { $in: ["a_prendre_en_charge","affectee", "en_cours"] },
     },
     {
       $push: {
         notes: {
           text,
-          auteur: technicienId,
+          auteur: userId,
         },
       },
     },

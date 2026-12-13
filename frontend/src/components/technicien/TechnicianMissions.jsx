@@ -4,6 +4,7 @@ import {
   getMyInterventions,
   startIntervention,
 } from "../../services/intervention.service";
+import InterventionNotes from "../common/InterventionNotes";
 
 const labels = {
   affectee: "Affectée",
@@ -114,6 +115,12 @@ export default function TechnicianMissions() {
                     ? "Démarrer"
                     : "Terminer"}
               </button>
+
+              <InterventionNotes
+                interventionId={mission._id}
+                initialNotes={mission.notes || []}
+                canAdd={mission.statut !== "terminee"}
+              />
             </div>
           ))}
         </div>

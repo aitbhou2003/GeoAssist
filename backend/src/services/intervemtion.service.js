@@ -260,7 +260,7 @@ export async function addNoteService(userId, userRole, interventionId, text) {
     );
   }
 
-  if (!["affectee", "en_cours"].includes(intervention.statut)) {
+  if (!["a_prendre_en_charge","affectee", "en_cours"].includes(intervention.statut)) {
     throw new AppError(
       "Impossible d'ajouter une note à une intervention terminée",
       409,
