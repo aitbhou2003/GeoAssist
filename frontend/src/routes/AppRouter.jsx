@@ -9,6 +9,7 @@ import ClientSites from "../pages/client/ClientSites";
 import ClientReportForm from "../pages/client/ClientReportForm";
 import ClientInterventions from "../pages/client/ClientInterventions";
 import ClientInterventionDetails from "../pages/client/ClientInterventionDetails";
+import TechnicianInterventionDetails from "../pages/technicien/TechnicianInterventionDetails";
 
 export default function AppRouter() {
   return (
@@ -31,6 +32,10 @@ export default function AppRouter() {
 
       <Route element={<ProtectedRoute allowedRoles={["technicien"]} />}>
         <Route path="/technicien" element={<TechnicienDashboard />} />
+        <Route
+          path="/technicien/interventions/:id"
+          element={<TechnicianInterventionDetails />}
+        />
       </Route>
 
       <Route path="/" element={<Navigate to="/login" replace />} />

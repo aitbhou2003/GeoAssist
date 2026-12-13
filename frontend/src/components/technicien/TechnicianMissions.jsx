@@ -5,6 +5,7 @@ import {
   startIntervention,
 } from "../../services/intervention.service";
 import InterventionNotes from "../common/InterventionNotes";
+import { Link } from "react-router-dom";
 
 const labels = {
   affectee: "Affectée",
@@ -103,7 +104,6 @@ export default function TechnicianMissions() {
                 {mission.secteur?.libelle}
               </div>
 
-
               <button
                 type="button"
                 className="btn btn-sm btn-primary mt-3"
@@ -122,6 +122,12 @@ export default function TechnicianMissions() {
                 initialNotes={mission.notes || []}
                 canAdd={mission.statut !== "terminee"}
               />
+              <Link
+                to={`/technicien/interventions/${mission._id}`}
+                className="btn btn-sm btn-outline-secondary mt-2"
+              >
+                Voir l’historique
+              </Link>
             </div>
           ))}
         </div>
@@ -138,6 +144,12 @@ export default function TechnicianMissions() {
                 <div className="small text-muted">
                   {mission.site?.nom} · {mission.secteur?.libelle}
                 </div>
+                <Link
+                  to={`/technicien/interventions/${mission._id}`}
+                  className="btn btn-sm btn-outline-secondary mt-2"
+                >
+                  Voir l’historique
+                </Link>
               </li>
             ))}
           </ul>
