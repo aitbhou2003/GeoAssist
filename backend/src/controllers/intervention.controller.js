@@ -79,6 +79,7 @@ export async function acceptIntervention(req, res, next) {
     const intervention = await acceptInterventionService(
       technicienId,
       interventionId,
+      req.body.rayon
     );
 
     return res.status(200).json({

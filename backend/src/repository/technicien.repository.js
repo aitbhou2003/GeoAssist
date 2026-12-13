@@ -38,3 +38,36 @@ export async function findTechnicienById(technicienId) {
   }).select("nom email disponible");
 }
 
+
+export async function reserveTechnicienForIntervention(
+  technicienId,
+  interventionId,
+) {
+  return await User.findOneAndUpdate(
+    {
+      _id: technicienId,
+      role: "technicien",
+      disponible: true,
+      activeIntervention: null,
+    },
+    {
+      $set: { activeIntervention: interventionId },
+    },
+    { new: true },
+  );
+}
+
+export async function releaseTechnicienReservation(
+  technicienId,
+  interventionId,
+) {
+  return await User.updateOne(
+    {
+      _id: technicienId,
+      activeIntervention: interventionId,
+    },
+    {
+      $set: { activeIntervention: null },
+    },
+  );
+}

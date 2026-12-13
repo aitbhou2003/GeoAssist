@@ -23,3 +23,10 @@ export async function findNearbyInterventions(rayon) {
   });
   return response.data;
 }
+
+export async function acceptIntervention(id, rayon) {
+  const response = await api.patch(`/interventions/${id}/accepter`, {
+    rayon: Number(rayon),
+  });
+  return response.data;
+}

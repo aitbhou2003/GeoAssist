@@ -1,4 +1,5 @@
 import Intervention from "../models/intervention.model.js";
+import mongoose from "mongoose";
 
 export async function existsInterventionBySite(siteId) {
   return await Intervention.exists({ site: siteId });
@@ -220,4 +221,31 @@ export async function findInterventionHistory(
     .populate("secteur", "code libelle")
     .populate("historique.acteur", "nom email")
     .populate("notes.auteur", "nom email");
+}
+
+
+export async function isOpenInterventionWithinRadius(
+  interventionId,
+  location,
+  rayon,
+) {
+  const [match] = await Intervention.aggregate([
+    {
+      $geoNear: {
+        near: location,
+        distanceField: "distance",
+        maxDistance: rayon * 1000,
+        spherical: true,
+        query: {
+          _id: new mongoose.Types.ObjectId(interventionId),
+          statut: "a_prendre_en_charge",
+          technicien: null,
+        },
+      },
+    },
+    { $limit: 1 },
+    { $project: { _id: 1 } },
+  ]);
+
+  return Boolean(match);
 }

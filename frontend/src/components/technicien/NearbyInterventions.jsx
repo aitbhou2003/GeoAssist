@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { findNearbyInterventions } from "../../services/intervention.service";
+import {
+  acceptIntervention,
+  findNearbyInterventions,
+} from "../../services/intervention.service";
 import { updateMyAvailability } from "../../services/technicien.service";
 
 export default function NearbyInterventions({ initialAvailability = false }) {
@@ -52,6 +55,23 @@ export default function NearbyInterventions({ initialAvailability = false }) {
     }
   }
 
+  async function handleAccept(id) {
+    setMessage("");
+
+    try {
+      await acceptIntervention(id, rayon);
+      setInterventions((current) =>
+        current.filter((intervention) => intervention._id !== id),
+      );
+      setMessage("Intervention prise en charge avec succès.");
+    } catch (error) {
+      setMessage(
+        error.response?.data?.message ||
+          "Impossible de prendre cette intervention.",
+      );
+    }
+  }
+
   return (
     <section className="card card-body mt-4">
       <h2 className="h5">Interventions à proximité</h2>
@@ -98,7 +118,11 @@ export default function NearbyInterventions({ initialAvailability = false }) {
         </div>
       </div>
 
-      {message && <p className="mt-3 mb-0" role="status">{message}</p>}
+      {message && (
+        <p className="mt-3 mb-0" role="status">
+          {message}
+        </p>
+      )}
 
       {interventions.length > 0 && (
         <div className="list-group mt-3">
@@ -114,6 +138,13 @@ export default function NearbyInterventions({ initialAvailability = false }) {
                 {intervention.site?.nom} · {intervention.secteur?.libelle}
               </div>
               <p className="mb-0 mt-2">{intervention.description}</p>
+              <button
+                type="button"
+                className="btn btn-sm btn-success mt-2"
+                onClick={() => handleAccept(intervention._id)}
+              >
+                Prendre en charge
+              </button>
             </div>
           ))}
         </div>

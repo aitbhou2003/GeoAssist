@@ -5,6 +5,7 @@ import {
 } from "../middlewares/verify.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 import {
+  acceptInterventionSchema,
   addNoteSchema,
   createInterventionSchema,
   getInterventionsSchema,
@@ -51,7 +52,7 @@ router.patch(
   "/:id/accepter",
   verifyToken,
   authorizeRoles("technicien"),
-  validate({ params: interventionIdSchema }),
+  validate({ params: interventionIdSchema,body: acceptInterventionSchema   }),
   acceptIntervention,
 );
 

@@ -41,6 +41,11 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    activeIntervention: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Intervention",
+      default: null,
+    },
   },
   {
     timestamps: true,

@@ -44,3 +44,8 @@ export const addNoteSchema = Joi.object({
     .max(1000)
     .required(),
 }).unknown(false);
+
+
+export const acceptInterventionSchema = Joi.object({
+  rayon: Joi.number().min(0.1).max(50).required(),
+}).unknown(false);
