@@ -30,3 +30,13 @@ export async function acceptIntervention(id, rayon) {
   });
   return response.data;
 }
+
+export async function startIntervention(id) {
+  const response = await api.patch(`/interventions/${id}/demarrer`);
+  return response.data;
+}
+
+export async function finishIntervention(id) {
+  const response = await api.patch(`/interventions/${id}/terminer`);
+  return response.data;
+}
