@@ -15,3 +15,11 @@ export async function getInterventionDetails(id) {
   const response = await api.get(`/interventions/${id}/historique`);
   return response.data;
 }
+
+
+export async function findNearbyInterventions(rayon) {
+  const response = await api.get("/interventions/proches", {
+    params: { rayon },
+  });
+  return response.data;
+}

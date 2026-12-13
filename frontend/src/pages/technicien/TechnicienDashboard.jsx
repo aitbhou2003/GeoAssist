@@ -3,6 +3,7 @@ import { useAuth } from "../../context/useAuth";
 import { useState } from "react";
 import TechnicienPositionMap from "../../components/technicien/TechnicienPositionMap";
 import { updateMyPosition } from "../../services/technicien.service";
+import NearbyInterventions from "../../components/technicien/NearbyInterventions";
 
 export default function TechnicienDashboard() {
   const { user, logout } = useAuth();
@@ -88,6 +89,7 @@ export default function TechnicienDashboard() {
       </div>
       <section className="card card-body mt-4">
         <h2 className="h5">Ma position</h2>
+        <NearbyInterventions initialAvailability={user?.disponible ?? false} />
         <p>
           Utilisez la position du navigateur ou cliquez sur la carte pour la
           choisir.
