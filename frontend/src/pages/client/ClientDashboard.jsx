@@ -60,6 +60,9 @@ function ClientDashboard() {
           <Link to="/client/interventions" className="btn btn-outline-primary">
             Mes signalements
           </Link>
+          <Link to="/client/statistiques" className="btn btn-outline-success">
+            Mes statistiques
+          </Link>
         </div>
       </div>
 
