@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ClientMap from "../../components/client/ClientMap";
 import { getActiveSecteurs } from "../../services/secteur.service";
 import { getMySites } from "../../services/site.service";
@@ -7,6 +7,14 @@ import { useAuth } from "../../context/useAuth";
 
 function ClientDashboard() {
   const { user, logout } = useAuth();
+
+  const navigate = useNavigate();
+
+function openSiteForEdit(site) {
+  navigate("/client/sites", {
+    state: { editSiteId: site._id },
+  });
+}
 
   const [secteurs, setSecteurs] = useState([]);
   const [sites, setSites] = useState([]);
@@ -77,7 +85,8 @@ function ClientDashboard() {
 
       {error && <div className="alert alert-danger">{error}</div>}
 
-      {!loading && !error && <ClientMap secteurs={secteurs} sites={sites} />}
+      {!loading && !error && <ClientMap secteurs={secteurs} sites={sites}  onEditSite={openSiteForEdit}
+/>}
     </div>
   );
 }

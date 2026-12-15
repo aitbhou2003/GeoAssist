@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable react-hooks/immutability */
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -10,6 +12,7 @@ import {
   updateSite,
 } from "../../services/site.service";
 import { siteSchema } from "../../validations/site.validation";
+import {useLocation, useNavigate } from "react-router-dom";
 
 export default function ClientSites() {
   const [secteurs, setSecteurs] = useState([]);
@@ -18,6 +21,25 @@ export default function ClientSites() {
   const [editingSite, setEditingSite] = useState(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  const location = useLocation();
+const navigate = useNavigate();
+
+useEffect(() => {
+  const editSiteId = location.state?.editSiteId;
+
+  if (!editSiteId || loading) return;
+
+  const site = sites.find((item) => item._id === editSiteId);
+
+  if (site) {
+    handleEdit(site);
+    navigate(location.pathname, {
+      replace: true,
+      state: null,
+    });
+  }
+}, [location, loading, sites, navigate]);
 
   const {
     register,
