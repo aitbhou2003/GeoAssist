@@ -16,7 +16,6 @@ export async function getSectorStatistics(clientId, filters) {
 
     if (filters.dateFin) {
       const dateFin = new Date(filters.dateFin);
-      dateFin.setUTCHours(23, 59, 59, 999);
       match.createdAt.$lte = dateFin;
     }
   }
