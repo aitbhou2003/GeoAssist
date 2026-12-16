@@ -4,6 +4,8 @@ import ClientMap from "../../components/client/ClientMap";
 import { getActiveSecteurs } from "../../services/secteur.service";
 import { getMySites } from "../../services/site.service";
 import { useAuth } from "../../context/useAuth";
+import NotificationCenter from "../../components/common/NotificationCenter";
+import { getClientSlaSummary } from "../../services/intervention.service";
 
 function ClientDashboard() {
   const { user, logout } = useAuth();
@@ -20,6 +22,8 @@ function openSiteForEdit(site) {
   const [sites, setSites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [slaSummary, setSlaSummary] = useState(null);
+  const [slaError, setSlaError] = useState("");
 
   useEffect(() => {
     async function fetchMapData() {
@@ -45,6 +49,12 @@ function openSiteForEdit(site) {
     fetchMapData();
   }, []);
 
+  useEffect(() => {
+    getClientSlaSummary()
+      .then((response) => setSlaSummary(response.data))
+      .catch((err) => setSlaError(err.response?.data?.message || "Impossible de charger les indicateurs SLA."));
+  }, []);
+
   return (
     <main className="page-shell">
       <header className="page-header">
@@ -55,12 +65,15 @@ function openSiteForEdit(site) {
             Retrouvez vos sites, vos secteurs et vos demandes au même endroit.
           </p>
         </div>
-        <button className="ui-button ui-button-quiet" onClick={logout}>
-          <span aria-hidden="true">↗</span> Déconnexion
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationCenter />
+          <button className="ui-button ui-button-quiet" onClick={logout}>
+            <span aria-hidden="true">↗</span> Déconnexion
+          </button>
+        </div>
       </header>
 
-      <nav className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Actions client">
+      <nav className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Actions client">
         <Link to="/client/sites" className="ui-button ui-button-primary min-h-[58px] justify-start rounded-2xl px-5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15" aria-hidden="true">⌖</span>
           Gérer mes sites
@@ -77,7 +90,29 @@ function openSiteForEdit(site) {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-lime-100 text-lime-700" aria-hidden="true">↗</span>
           Mes statistiques
         </Link>
+        <Link to="/client/equipements" className="ui-button ui-button-quiet min-h-[58px] justify-start rounded-2xl px-5">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-100 text-amber-700" aria-hidden="true">⚙</span>
+          Mes équipements
+        </Link>
       </nav>
+
+      {slaError ? (
+        <div className="ui-alert ui-alert-warning mb-7" role="status">{slaError}</div>
+      ) : slaSummary && (
+        <section className="ui-card mb-7">
+          <div className="mb-5">
+            <p className="eyebrow">Respect des engagements</p>
+            <h2 className="section-title">Suivi SLA de mes interventions</h2>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="rounded-2xl bg-slate-50 p-4"><p className="ui-label">Interventions ouvertes</p><strong className="text-2xl text-ink-950">{slaSummary.open}</strong></div>
+            <div className="rounded-2xl bg-rose-50 p-4"><p className="ui-label">Actuellement en retard</p><strong className="text-2xl text-rose-800">{slaSummary.currentlyOverdue}</strong></div>
+            <div className="rounded-2xl bg-slate-50 p-4"><p className="ui-label">Réponse moyenne</p><strong className="text-2xl text-ink-950">{slaSummary.averageResponseMinutes === null ? "—" : `${Math.round(slaSummary.averageResponseMinutes)} min`}</strong></div>
+            <div className="rounded-2xl bg-slate-50 p-4"><p className="ui-label">Résolution moyenne</p><strong className="text-2xl text-ink-950">{slaSummary.averageResolutionHours === null ? "—" : `${slaSummary.averageResolutionHours.toFixed(1)} h`}</strong></div>
+            <div className="rounded-2xl bg-emerald-50 p-4"><p className="ui-label">Résolutions dans le SLA</p><strong className="text-2xl text-emerald-800">{slaSummary.resolutionComplianceRate === null ? "—" : `${Math.round(slaSummary.resolutionComplianceRate * 100)}%`}</strong></div>
+          </div>
+        </section>
+      )}
 
       <section className="ui-card p-3 sm:p-4">
         <div className="flex flex-col justify-between gap-2 px-2 pb-4 pt-2 sm:flex-row sm:items-end sm:px-3">

@@ -7,6 +7,8 @@ import {
   getInterventionsService,
   getNearbyInterventionsService,
   startInterventionService,
+  updateInterventionPriorityService,
+  getClientSlaSummary as getClientSlaSummaryService,
 } from "../services/intervemtion.service.js";
 
 export async function storeIntervention(req, res, next) {
@@ -37,7 +39,7 @@ export async function getMyInterventions(req, res, next) {
     const interventions = await getInterventionsService(
       userId,
       userRole,
-      req.query,
+      req.validated?.query || req.query,
     );
 
     return res.status(200).json({
@@ -45,6 +47,18 @@ export async function getMyInterventions(req, res, next) {
       count: interventions.length,
       message: "Interventions recuperees avec succes",
       data: interventions,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getClientSlaSummary(req, res, next) {
+  try {
+    const summary = await getClientSlaSummaryService(req.user.userId);
+    return res.status(200).json({
+      success: true,
+      data: summary,
     });
   } catch (error) {
     next(error);
@@ -59,12 +73,31 @@ export async function getNearbyInterventions(req, res, next) {
     const interventions = await getNearbyInterventionsService(
       technicienId,
       rayon,
+      req.query.priorite,
     );
 
     return res.status(200).json({
       success: true,
       message: "Interventions proches récupérées avec succès",
       data: interventions,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function updateInterventionPriority(req, res, next) {
+  try {
+    const intervention = await updateInterventionPriorityService(
+      req.user.userId,
+      req.params.id,
+      req.body.priorite,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Priorité modifiée avec succès",
+      data: intervention,
     });
   } catch (error) {
     next(error);

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getInterventionDetails } from "../../services/intervention.service";
 import InterventionNotes from "../../components/common/InterventionNotes";
+import PriorityBadge from "../../components/common/PriorityBadge";
+import { updateInterventionPriority } from "../../services/intervention.service";
+import SlaPanel from "../../components/common/SlaPanel";
 
 const statuts = {
   a_prendre_en_charge: "À prendre en charge",
@@ -13,23 +16,38 @@ const statuts = {
 export default function ClientInterventionDetails() {
   const { id } = useParams();
   const [intervention, setIntervention] = useState(null);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [priorityError, setPriorityError] = useState("");
+  const [updatingPriority, setUpdatingPriority] = useState(false);
+
+  async function handlePriorityChange(priorite) {
+    setPriorityError("");
+    setUpdatingPriority(true);
+    try {
+      const response = await updateInterventionPriority(id, priorite);
+      setIntervention(response.data);
+    } catch (err) {
+      setPriorityError(err.response?.data?.message || "Impossible de modifier la priorité.");
+    } finally {
+      setUpdatingPriority(false);
+    }
+  }
 
   useEffect(() => {
     getInterventionDetails(id)
       .then((response) => setIntervention(response.data))
       .catch((err) =>
-        setError(
+        setLoadError(
           err.response?.data?.message ||
             "Impossible de charger ce signalement.",
         ),
       );
   }, [id]);
 
-  if (error) {
+  if (loadError) {
     return (
       <main className="page-shell page-shell-narrow">
-        <div className="ui-alert ui-alert-danger" role="alert">{error}</div>
+        <div className="ui-alert ui-alert-danger" role="alert">{loadError}</div>
         <Link to="/client/interventions" className="ui-button ui-button-quiet">Retour aux signalements</Link>
       </main>
     );
@@ -63,8 +81,35 @@ export default function ClientInterventionDetails() {
           <div><dt className="ui-label">Site</dt><dd className="text-sm font-semibold text-ink-950">{intervention.site?.nom || "—"}</dd></div>
           <div><dt className="ui-label">Adresse</dt><dd className="text-sm font-semibold text-ink-950">{intervention.site?.adresse || "—"}</dd></div>
           <div><dt className="ui-label">Secteur</dt><dd className="text-sm font-semibold text-ink-950">{intervention.secteur?.libelle || "—"}</dd></div>
+          <div><dt className="ui-label">Équipement</dt><dd className="text-sm font-semibold text-ink-950">{intervention.equipement?.nom || "Aucun équipement associé"}{intervention.equipement?.reference ? ` · ${intervention.equipement.reference}` : ""}</dd></div>
+          <div>
+            <dt className="ui-label">Priorité</dt>
+            {intervention.statut === "a_prendre_en_charge" ? (
+              <div className="space-y-2">
+                <PriorityBadge value={intervention.priorite} />
+                <select
+                  className="ui-input max-w-xs"
+                  aria-label="Modifier la priorité"
+                  value={intervention.priorite || "normal"}
+                  onChange={(event) => handlePriorityChange(event.target.value)}
+                  disabled={updatingPriority}
+                >
+                  <option value="low">Faible</option>
+                  <option value="normal">Normale</option>
+                  <option value="high">Élevée</option>
+                  <option value="critical">Critique</option>
+                </select>
+              </div>
+            ) : (
+              <PriorityBadge value={intervention.priorite} />
+            )}
+          </div>
         </dl>
       </section>
+
+      <SlaPanel sla={intervention.sla} />
+
+      {priorityError && <div className="ui-alert ui-alert-danger mb-6" role="alert">{priorityError}</div>}
 
       <h2 className="section-title mb-4">Historique</h2>
       {intervention.historique?.length ? (

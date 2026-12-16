@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getMySites } from "../../services/site.service";
 import { createIntervention } from "../../services/intervention.service";
+import { getEquipmentBySite } from "../../services/equipment.service";
 
 export default function ClientReportForm() {
   const navigate = useNavigate();
 
   const [sites, setSites] = useState([]);
+  const [equipments, setEquipments] = useState([]);
   const [form, setForm] = useState({
     site: "",
     titre: "",
     description: "",
+    priorite: "normal",
   });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -36,10 +39,35 @@ export default function ClientReportForm() {
     loadSites();
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    async function loadEquipment() {
+      if (!form.site) {
+        setEquipments([]);
+        return;
+      }
+      try {
+        const response = await getEquipmentBySite(form.site);
+        if (active) setEquipments(response.data || []);
+      } catch (error) {
+        if (active) {
+          setEquipments([]);
+          setFeedback({
+            type: "danger",
+            message: error.response?.data?.message || "Impossible de charger les équipements du site.",
+          });
+        }
+      }
+    }
+    loadEquipment();
+    return () => { active = false; };
+  }, [form.site]);
+
   function handleChange(event) {
     setForm((current) => ({
       ...current,
       [event.target.name]: event.target.value,
+      ...(event.target.name === "site" ? { equipement: "" } : {}),
     }));
   }
 
@@ -66,6 +94,8 @@ export default function ClientReportForm() {
         site: form.site,
         titre,
         description,
+        priorite: form.priorite,
+        ...(form.equipement ? { equipement: form.equipement } : {}),
       });
 
       setFeedback({
@@ -73,7 +103,7 @@ export default function ClientReportForm() {
         message: "Votre panne a été signalée.",
       });
 
-      setForm({ site: "", titre: "", description: "" });
+      setForm({ site: "", titre: "", description: "", priorite: "normal", equipement: "" });
     } catch (error) {
       setFeedback({
         type: "danger",
@@ -165,6 +195,24 @@ export default function ClientReportForm() {
           </div>
 
           <div>
+            <label htmlFor="equipment" className="ui-label">Équipement concerné (facultatif)</label>
+            <select
+              id="equipment"
+              name="equipement"
+              className="ui-input"
+              value={form.equipement || ""}
+              onChange={handleChange}
+              disabled={!form.site || equipments.length === 0}
+            >
+              <option value="">Aucun équipement sélectionné</option>
+              {equipments.map((item) => (
+                <option key={item._id} value={item._id}>{item.nom} · {item.reference || item.numeroSerie || "Sans référence"}</option>
+              ))}
+            </select>
+            {form.site && equipments.length === 0 && <p className="mt-1 text-xs text-slate-500">Aucun équipement enregistré sur ce site.</p>}
+          </div>
+
+          <div>
             <label htmlFor="description" className="ui-label">
               Description
             </label>
@@ -178,6 +226,27 @@ export default function ClientReportForm() {
               minLength={5}
               required
             />
+          </div>
+
+          <div>
+            <label htmlFor="priorite" className="ui-label">
+              Priorité
+            </label>
+            <select
+              id="priorite"
+              name="priorite"
+              className="ui-input"
+              value={form.priorite}
+              onChange={handleChange}
+            >
+              <option value="low">Faible</option>
+              <option value="normal">Normale</option>
+              <option value="high">Élevée</option>
+              <option value="critical">Critique</option>
+            </select>
+            <p className="mt-1 text-xs text-slate-500">
+              La priorité aide les techniciens à organiser les interventions proches.
+            </p>
           </div>
 
           <button

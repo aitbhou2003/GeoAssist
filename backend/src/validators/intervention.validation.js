@@ -6,6 +6,8 @@ export const createInterventionSchema = Joi.object({
   description: Joi.string().trim().min(5).required(),
 
   site: Joi.string().hex().length(24).required(),
+  equipement: Joi.string().hex().length(24).allow(null),
+  priorite: Joi.string().valid("low", "normal", "high", "critical").default("normal"),
 }).unknown(false);
 
 
@@ -20,6 +22,8 @@ export const getInterventionsSchema = Joi.object({
   secteur: Joi.string()
     .hex()
     .length(24),
+  priorite: Joi.string().valid("low", "normal", "high", "critical"),
+  enRetard: Joi.boolean(),
 }).unknown(false);
 
 
@@ -29,6 +33,11 @@ export const getNearbyInterventionsSchema = Joi.object({
     .min(0.1)
     .max(50)
     .required(),
+  priorite: Joi.string().valid("low", "normal", "high", "critical"),
+}).unknown(false);
+
+export const updateInterventionPrioritySchema = Joi.object({
+  priorite: Joi.string().valid("low", "normal", "high", "critical").required(),
 }).unknown(false);
 
 

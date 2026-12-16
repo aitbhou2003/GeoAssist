@@ -11,16 +11,26 @@ export async function getMyInterventions(filters = {}) {
   return response.data;
 }
 
+export async function getClientSlaSummary() {
+  const response = await api.get("/interventions/sla-summary");
+  return response.data;
+}
+
 export async function getInterventionDetails(id) {
   const response = await api.get(`/interventions/${id}/historique`);
   return response.data;
 }
 
 
-export async function findNearbyInterventions(rayon) {
+export async function findNearbyInterventions(rayon, priorite) {
   const response = await api.get("/interventions/proches", {
-    params: { rayon },
+    params: { rayon, ...(priorite ? { priorite } : {}) },
   });
+  return response.data;
+}
+
+export async function updateInterventionPriority(id, priorite) {
+  const response = await api.patch(`/interventions/${id}/priorite`, { priorite });
   return response.data;
 }
 

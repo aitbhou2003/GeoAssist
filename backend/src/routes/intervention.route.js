@@ -11,6 +11,7 @@ import {
   getInterventionsSchema,
   getNearbyInterventionsSchema,
   interventionIdSchema,
+  updateInterventionPrioritySchema,
 } from "../validators/intervention.validation.js";
 import {
   acceptIntervention,
@@ -18,9 +19,11 @@ import {
   finishIntervention,
   getInterventionHistory,
   getMyInterventions,
+  getClientSlaSummary,
   getNearbyInterventions,
   startIntervention,
   storeIntervention,
+  updateInterventionPriority,
 } from "../controllers/intervention.controller.js";
 const router = Router();
 
@@ -46,6 +49,24 @@ router.get(
   authorizeRoles("technicien"),
   validate({ query: getNearbyInterventionsSchema }),
   getNearbyInterventions,
+);
+
+router.get(
+  "/sla-summary",
+  verifyToken,
+  authorizeRoles("client"),
+  getClientSlaSummary,
+);
+
+router.patch(
+  "/:id/priorite",
+  verifyToken,
+  authorizeRoles("client"),
+  validate({
+    params: interventionIdSchema,
+    body: updateInterventionPrioritySchema,
+  }),
+  updateInterventionPriority,
 );
 
 router.patch(

@@ -6,6 +6,7 @@ import {
 } from "../../services/intervention.service";
 import InterventionNotes from "../common/InterventionNotes";
 import { Link } from "react-router-dom";
+import SlaBadge from "../common/SlaBadge";
 
 const labels = {
   affectee: "Affectée",
@@ -106,6 +107,7 @@ export default function TechnicianMissions() {
                 <span className="ui-badge">
                   {labels[mission.statut]}
                 </span>
+                <SlaBadge value={mission.sla?.status} />
               </div>
 
               <p className="mb-3 mt-2 text-sm leading-6 text-slate-600">{mission.description}</p>
@@ -152,6 +154,7 @@ export default function TechnicianMissions() {
                 <div className="flex flex-wrap items-center gap-2">
                   <strong className="text-sm text-ink-950">{mission.titre}</strong>
                   <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">Terminée</span>
+                  <SlaBadge value={mission.sla?.status} />
                 </div>
                 <div className="mt-1 text-xs text-slate-500">
                   {mission.site?.nom} · {mission.secteur?.libelle}

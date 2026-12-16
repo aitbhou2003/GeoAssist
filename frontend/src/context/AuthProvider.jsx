@@ -21,7 +21,7 @@ export function AuthProvider({ children }) {
     async function checkAuth() {
       try {
         const response = await getMe();
-        setUser(response.data);
+        setUser(response?.data || null);
       } catch (error) {
         console.log(error);
         setUser(null);

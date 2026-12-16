@@ -9,7 +9,12 @@ import {
   hasActiveIntervention,
   isOpenInterventionWithinRadius,
   updateInterventionStatus,
+  updateInterventionPriority,
 } from "../repository/intervention.repository.js";
+import { findEquipmentByIdForSite } from "../repository/equipment.repository.js";
+import { notifyEligibleTechnicians, notifyUser } from "./notification.service.js";
+import { calculateSlaDeadlines, withInterventionSla } from "../config/slaPolicy.js";
+import { getClientSlaSummaryService } from "./sla.service.js";
 import { findSecteurById } from "../repository/secteurs.repository.js";
 import { findSiteWithSecteurById } from "../repository/site.repository.js";
 import {
@@ -36,11 +41,29 @@ export async function createInterventionService(interventionData, clientId) {
     throw new AppError("secteur introuvalbe ou disactif", 400);
   }
 
+  let equipmentId = null;
+  if (interventionData.equipement) {
+    const equipment = await findEquipmentByIdForSite(
+      interventionData.equipement,
+      site._id,
+    );
+    if (!equipment) {
+      throw new AppError("L'équipement ne dépend pas du site sélectionné", 400);
+    }
+    equipmentId = equipment._id;
+  }
+
+  const priorite = interventionData.priorite || "normal";
+  const slaDeadlines = calculateSlaDeadlines(priorite);
+
   const intervention = await createIntervention({
     titre: interventionData.titre,
     description: interventionData.description,
+    priorite,
+    ...slaDeadlines,
     client: clientId,
     site: site._id,
+    equipement: equipmentId,
     secteur: site.secteur._id,
     location: site.location,
     statut: "a_prendre_en_charge",
@@ -53,7 +76,9 @@ export async function createInterventionService(interventionData, clientId) {
     ],
   });
 
-  return intervention;
+  await notifyEligibleTechnicians(intervention);
+
+  return withInterventionSla(intervention);
 }
 
 export async function getInterventionsService(userId, userRole, query) {
@@ -75,10 +100,18 @@ export async function getInterventionsService(userId, userRole, query) {
     filters.secteur = query.secteur;
   }
 
-  return await findInterventions(filters);
+  if (query.priorite) {
+    filters.priorite = query.priorite;
+  }
+
+  const interventions = await findInterventions(filters);
+  const withSla = interventions.map((intervention) => withInterventionSla(intervention));
+  return query.enRetard === true || query.enRetard === "true"
+    ? withSla.filter((intervention) => intervention.sla.isOverdue)
+    : withSla;
 }
 
-export async function getNearbyInterventionsService(technicienId, rayon) {
+export async function getNearbyInterventionsService(technicienId, rayon, priorite) {
   const technicien = await findTechnicienLocationById(technicienId);
 
   if (!technicien) {
@@ -107,9 +140,50 @@ export async function getNearbyInterventionsService(technicienId, rayon) {
   const interventions = await findNearbyInterventions(
     technicien.location,
     rayon,
+    priorite,
   );
 
   return interventions;
+}
+
+export async function updateInterventionPriorityService(
+  clientId,
+  interventionId,
+  priorite,
+) {
+  const intervention = await findInterventionById(interventionId);
+
+  if (!intervention) {
+    throw new AppError("Intervention introuvable", 404);
+  }
+
+  if (intervention.client?.toString() !== clientId.toString()) {
+    throw new AppError("Vous n'êtes pas autorisé à modifier cette intervention", 403);
+  }
+
+  if (intervention.statut !== "a_prendre_en_charge" || intervention.technicien) {
+    throw new AppError(
+      "La priorité ne peut être modifiée que tant que l'intervention est disponible",
+      409,
+    );
+  }
+
+  const deadlines = calculateSlaDeadlines(priorite, intervention.createdAt);
+  const updatedIntervention = await updateInterventionPriority(
+    interventionId,
+    clientId,
+    priorite,
+    deadlines,
+  );
+
+  if (!updatedIntervention) {
+    throw new AppError(
+      "L'intervention a changé, veuillez actualiser la page",
+      409,
+    );
+  }
+
+  return withInterventionSla(updatedIntervention);
 }
 
 export async function acceptInterventionService(
@@ -169,7 +243,13 @@ export async function acceptInterventionService(
       );
     }
 
-    return intervention;
+    await notifyUser(intervention.client, {
+      type: "intervention_accepted",
+      message: `Un technicien a pris en charge « ${intervention.titre} »`,
+      intervention: intervention._id,
+    });
+
+    return withInterventionSla(intervention);
   } catch (error) {
     await releaseTechnicienReservation(technicienId, interventionId);
     throw error;
@@ -205,7 +285,13 @@ export async function startInterventionService(technicienId, interventionId) {
     );
   }
 
-  return updatedIntervention;
+  await notifyUser(intervention.client, {
+    type: "intervention_started",
+    message: `L'intervention « ${intervention.titre} » a commencé`,
+    intervention: intervention._id,
+  });
+
+  return withInterventionSla(updatedIntervention);
 }
 
 export async function finishInterventionService(technicienId, interventionId) {
@@ -237,7 +323,13 @@ export async function finishInterventionService(technicienId, interventionId) {
     );
   }
 
-  return updatedIntervention;
+  await notifyUser(intervention.client, {
+    type: "intervention_completed",
+    message: `L'intervention « ${intervention.titre} » est terminée`,
+    intervention: intervention._id,
+  });
+
+  return withInterventionSla(updatedIntervention);
 }
 
 export async function addNoteService(userId, userRole, interventionId, text) {
@@ -281,7 +373,17 @@ export async function addNoteService(userId, userRole, interventionId, text) {
     );
   }
 
-  return updatedIntervention;
+  const recipient =
+    userRole === "client"
+      ? updatedIntervention.technicien?._id || intervention.technicien
+      : intervention.client;
+  await notifyUser(recipient, {
+    type: "new_note",
+    message: `Nouvelle note sur « ${intervention.titre} »`,
+    intervention: intervention._id,
+  });
+
+  return withInterventionSla(updatedIntervention);
 }
 
 export async function getInterventionHistoryService(
@@ -303,5 +405,9 @@ export async function getInterventionHistoryService(
     throw new AppError("Intervention introuvable ou accès non autorisé", 404);
   }
 
-  return intervention;
+  return withInterventionSla(intervention);
+}
+
+export async function getClientSlaSummary(clientId) {
+  return await getClientSlaSummaryService(clientId);
 }

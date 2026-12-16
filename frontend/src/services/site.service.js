@@ -17,5 +17,3 @@ export async function updateSite(id, siteData) {
   const response = await api.patch(`/sites/${id}`, siteData);
   return response.data;
 }
-
-  

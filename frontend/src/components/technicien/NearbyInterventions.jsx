@@ -4,10 +4,12 @@ import {
   findNearbyInterventions,
 } from "../../services/intervention.service";
 import { updateMyAvailability } from "../../services/technicien.service";
+import PriorityBadge from "../common/PriorityBadge";
 
 export default function NearbyInterventions({ initialAvailability = false }) {
   const [available, setAvailable] = useState(initialAvailability);
   const [rayon, setRayon] = useState("10");
+  const [priorite, setPriorite] = useState("");
   const [interventions, setInterventions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -38,7 +40,7 @@ export default function NearbyInterventions({ initialAvailability = false }) {
     setLoading(true);
 
     try {
-      const response = await findNearbyInterventions(Number(rayon));
+      const response = await findNearbyInterventions(Number(rayon), priorite);
       setInterventions(response.data || []);
 
       if (!response.data?.length) {
@@ -95,7 +97,7 @@ export default function NearbyInterventions({ initialAvailability = false }) {
         {available ? "Devenir indisponible" : "Devenir disponible"}
       </button>
 
-      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <div>
           <label htmlFor="search-radius" className="ui-label">
             Rayon de recherche (km)
@@ -110,6 +112,24 @@ export default function NearbyInterventions({ initialAvailability = false }) {
             value={rayon}
             onChange={(event) => setRayon(event.target.value)}
           />
+        </div>
+
+        <div>
+          <label htmlFor="nearby-priority" className="ui-label">
+            Filtrer par priorité
+          </label>
+          <select
+            id="nearby-priority"
+            className="ui-input"
+            value={priorite}
+            onChange={(event) => setPriorite(event.target.value)}
+          >
+            <option value="">Toutes</option>
+            <option value="critical">Critique</option>
+            <option value="high">Élevée</option>
+            <option value="normal">Normale</option>
+            <option value="low">Faible</option>
+          </select>
         </div>
 
         <div>
@@ -136,9 +156,12 @@ export default function NearbyInterventions({ initialAvailability = false }) {
             <article className="rounded-2xl border border-slate-200 bg-white p-4" key={intervention._id}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <strong className="text-sm text-ink-950">{intervention.titre}</strong>
-                <span className="ui-badge">
-                  {Number(intervention.distance).toFixed(2)} km
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <PriorityBadge value={intervention.priorite} />
+                  <span className="ui-badge">
+                    {Number(intervention.distance).toFixed(2)} km
+                  </span>
+                </div>
               </div>
               <div className="mt-2 text-xs text-slate-500">
                 {intervention.site?.nom} · {intervention.secteur?.libelle}

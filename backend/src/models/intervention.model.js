@@ -15,6 +15,17 @@ const interventionSchema = new mongoose.Schema(
       trim: true,
       required: true,
     },
+    priorite: {
+      type: String,
+      enum: ["low", "normal", "high", "critical"],
+      default: "normal",
+      index: true,
+    },
+    responseDeadline: { type: Date, default: null },
+    resolutionDeadline: { type: Date, default: null },
+    dateAcceptation: { type: Date, default: null },
+    responseSlaNotifiedAt: { type: Date, default: null },
+    resolutionSlaNotifiedAt: { type: Date, default: null },
     client: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -25,6 +36,11 @@ const interventionSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Site",
       required: true,
+    },
+    equipement: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Equipment",
+      default: null,
     },
 
     secteur: {
@@ -66,6 +82,9 @@ const interventionSchema = new mongoose.Schema(
 interventionSchema.index({
   location: "2dsphere",
 });
+interventionSchema.index({ statut: 1, responseDeadline: 1, responseSlaNotifiedAt: 1 });
+interventionSchema.index({ statut: 1, resolutionDeadline: 1, resolutionSlaNotifiedAt: 1 });
+interventionSchema.index({ client: 1, statut: 1 });
 
 const Intervention = mongoose.model("Intervention", interventionSchema);
 

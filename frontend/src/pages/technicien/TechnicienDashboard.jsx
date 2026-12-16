@@ -5,6 +5,7 @@ import TechnicienPositionMap from "../../components/technicien/TechnicienPositio
 import { updateMyPosition } from "../../services/technicien.service";
 import NearbyInterventions from "../../components/technicien/NearbyInterventions";
 import TechnicianMissions from "../../components/technicien/TechnicianMissions";
+import NotificationCenter from "../../components/common/NotificationCenter";
 
 export default function TechnicienDashboard() {
   const { user, logout } = useAuth();
@@ -85,9 +86,12 @@ export default function TechnicienDashboard() {
           <p className="page-subtitle">Gérez votre position, votre disponibilité et vos missions.</p>
         </div>
 
-        <button className="ui-button ui-button-quiet" onClick={handleLogout}>
-          Déconnexion
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationCenter />
+          <button className="ui-button ui-button-quiet" onClick={handleLogout}>
+            Déconnexion
+          </button>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(22rem,1.08fr)]">

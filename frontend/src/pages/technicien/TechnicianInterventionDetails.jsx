@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getInterventionDetails } from "../../services/intervention.service";
+import SlaPanel from "../../components/common/SlaPanel";
 
 const labels = {
   a_prendre_en_charge: "À prendre en charge",
@@ -59,8 +60,11 @@ export default function TechnicianInterventionDetails() {
           <div><dt className="ui-label">Site</dt><dd className="text-sm font-semibold text-ink-950">{intervention.site?.nom || "—"}</dd></div>
           <div><dt className="ui-label">Adresse</dt><dd className="text-sm font-semibold text-ink-950">{intervention.site?.adresse || "—"}</dd></div>
           <div><dt className="ui-label">Secteur</dt><dd className="text-sm font-semibold text-ink-950">{intervention.secteur?.libelle || "—"}</dd></div>
+          <div><dt className="ui-label">Équipement</dt><dd className="text-sm font-semibold text-ink-950">{intervention.equipement?.nom || "Aucun équipement associé"}{intervention.equipement?.reference ? ` · ${intervention.equipement.reference}` : ""}</dd></div>
         </dl>
       </section>
+
+      <SlaPanel sla={intervention.sla} />
 
       <h2 className="section-title mb-4">Historique des statuts</h2>
 

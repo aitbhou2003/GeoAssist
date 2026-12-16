@@ -11,6 +11,7 @@ const ClientReportForm = lazy(() => import("../pages/client/ClientReportForm"));
 const ClientInterventions = lazy(() => import("../pages/client/ClientInterventions"));
 const ClientInterventionDetails = lazy(() => import("../pages/client/ClientInterventionDetails"));
 const ClientStatistics = lazy(() => import("../pages/client/ClientStatistics"));
+const ClientEquipment = lazy(() => import("../pages/client/ClientEquipment"));
 const TechnicienDashboard = lazy(() => import("../pages/technicien/TechnicienDashboard"));
 const TechnicianInterventionDetails = lazy(() => import("../pages/technicien/TechnicianInterventionDetails"));
 
@@ -33,6 +34,7 @@ export default function AppRouter() {
             element={<ClientInterventionDetails />}
           />
           <Route path="/client/statistiques" element={<ClientStatistics />} />
+          <Route path="/client/equipements" element={<ClientEquipment />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["technicien"]} />}>

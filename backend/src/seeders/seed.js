@@ -6,8 +6,11 @@ import User from "../models/user.model.js";
 import Site from "../models/site.model.js";
 import Secteur from "../models/secteur.model.js";
 import Intervention from "../models/intervention.model.js";
+import Equipment from "../models/equipment.model.js";
+import Notification from "../models/notification.model.js";
 
 import { hashPass } from "../utils/password.js";
+import { calculateSlaDeadlines } from "../config/slaPolicy.js";
 
 const file = new URL("../data/communes-rehamna-clean.json", import.meta.url);
 
@@ -128,10 +131,30 @@ async function cleanSeedData() {
   const oldUserIds = oldUsers.map((user) => user._id);
 
   if (oldUserIds.length > 0) {
+    const oldSites = await Site.find({ client: { $in: oldUserIds } }).select("_id");
+    const oldSiteIds = oldSites.map((site) => site._id);
+    const oldInterventions = await Intervention.find({
+      $or: [
+        { client: { $in: oldUserIds } },
+        { technicien: { $in: oldUserIds } },
+      ],
+    }).select("_id");
+    const oldInterventionIds = oldInterventions.map((intervention) => intervention._id);
+
     await Intervention.deleteMany({
-      client: { $in: oldUserIds },
+      $or: [
+        { client: { $in: oldUserIds } },
+        { technicien: { $in: oldUserIds } },
+      ],
     });
 
+    await Notification.deleteMany({
+      $or: [
+        { recipient: { $in: oldUserIds } },
+        { intervention: { $in: oldInterventionIds } },
+      ],
+    });
+    await Equipment.deleteMany({ site: { $in: oldSiteIds } });
     await Site.deleteMany({
       client: { $in: oldUserIds },
     });
@@ -264,81 +287,278 @@ async function seedSites(users) {
   return createdSites;
 }
 
-async function seedInterventions(users, sites) {
+async function seedEquipment(sites) {
+  const now = new Date();
+  const equipmentData = [
+    {
+      site: 0,
+      nom: "Tableau électrique principal",
+      reference: "ELEC-LOG-01",
+      numeroSerie: "GA-LOG-2401",
+      categorie: "electricite",
+      description: "Alimente l’éclairage et les équipements du centre logistique.",
+      etat: "fonctionnel",
+      installedYearsAgo: 3,
+      warrantyYears: 1,
+    },
+    {
+      site: 0,
+      nom: "Pompe de transfert",
+      reference: "PMP-LOG-01",
+      numeroSerie: "GA-LOG-2402",
+      categorie: "plomberie",
+      description: "Pompe utilisée pour le transfert d’eau vers la réserve du site.",
+      etat: "en_maintenance",
+      installedYearsAgo: 2,
+      warrantyYears: 2,
+    },
+    {
+      site: 1,
+      nom: "Pompe de distribution P-01",
+      reference: "PMP-SBO-01",
+      numeroSerie: "GA-SBO-2401",
+      categorie: "plomberie",
+      description: "Pompe principale de la station de distribution.",
+      etat: "en_panne",
+      installedYearsAgo: 4,
+      warrantyYears: 1,
+    },
+    {
+      site: 1,
+      nom: "Armoire de commande de la station",
+      reference: "ELEC-SBO-01",
+      numeroSerie: "GA-SBO-2402",
+      categorie: "electricite",
+      description: "Commande et protège les équipements de pompage.",
+      etat: "fonctionnel",
+      installedYearsAgo: 2,
+      warrantyYears: 2,
+    },
+    {
+      site: 2,
+      nom: "Pompe du réseau d’irrigation",
+      reference: "PMP-BOU-01",
+      numeroSerie: "GA-BOU-2401",
+      categorie: "plomberie",
+      description: "Pompe de distribution d’eau vers le réseau d’irrigation.",
+      etat: "en_maintenance",
+      installedYearsAgo: 3,
+      warrantyYears: 1,
+    },
+    {
+      site: 2,
+      nom: "Groupe électrogène de secours",
+      reference: "GEN-BOU-01",
+      numeroSerie: "GA-BOU-2402",
+      categorie: "electricite",
+      description: "Groupe de secours pour les équipements de la coopérative agricole.",
+      etat: "fonctionnel",
+      installedYearsAgo: 5,
+      warrantyYears: 1,
+    },
+    {
+      site: 3,
+      nom: "Tableau électrique de l’atelier",
+      reference: "ELEC-SKH-01",
+      numeroSerie: "GA-SKH-2401",
+      categorie: "electricite",
+      description: "Tableau qui alimente les postes de réparation de l’atelier.",
+      etat: "en_panne",
+      installedYearsAgo: 3,
+      warrantyYears: 1,
+    },
+    {
+      site: 3,
+      nom: "Compresseur d’air",
+      reference: "CMP-SKH-01",
+      numeroSerie: "GA-SKH-2402",
+      categorie: "autre",
+      description: "Compresseur utilisé pour les opérations de maintenance.",
+      etat: "fonctionnel",
+      installedYearsAgo: 2,
+      warrantyYears: 3,
+    },
+    {
+      site: 4,
+      nom: "Tableau électrique de la coopérative",
+      reference: "ELEC-JAI-01",
+      numeroSerie: "GA-JAI-2401",
+      categorie: "electricite",
+      description: "Tableau principal du bâtiment de la coopérative.",
+      etat: "en_maintenance",
+      installedYearsAgo: 4,
+      warrantyYears: 1,
+    },
+    {
+      site: 4,
+      nom: "Pompe de forage",
+      reference: "PMP-JAI-01",
+      numeroSerie: "GA-JAI-2402",
+      categorie: "plomberie",
+      description: "Pompe d’alimentation du réseau d’eau de la coopérative.",
+      etat: "fonctionnel",
+      installedYearsAgo: 2,
+      warrantyYears: 2,
+    },
+    {
+      site: 5,
+      nom: "Pompe de transfert du centre technique",
+      reference: "PMP-LAM-01",
+      numeroSerie: "GA-LAM-2401",
+      categorie: "plomberie",
+      description: "Pompe de transfert vers la cuve de stockage du centre.",
+      etat: "en_maintenance",
+      installedYearsAgo: 3,
+      warrantyYears: 1,
+    },
+    {
+      site: 5,
+      nom: "Groupe électrogène du centre technique",
+      reference: "GEN-LAM-01",
+      numeroSerie: "GA-LAM-2402",
+      categorie: "electricite",
+      description: "Groupe de secours pour les équipements du centre technique.",
+      etat: "en_panne",
+      installedYearsAgo: 5,
+      warrantyYears: 1,
+    },
+  ];
+
+  const equipment = equipmentData.map((item) => {
+    const installationDate = new Date(now);
+    installationDate.setFullYear(installationDate.getFullYear() - item.installedYearsAgo);
+    const warrantyDate = new Date(installationDate);
+    warrantyDate.setFullYear(warrantyDate.getFullYear() + item.warrantyYears);
+
+    return {
+      nom: item.nom,
+      reference: item.reference,
+      numeroSerie: item.numeroSerie,
+      categorie: item.categorie,
+      description: item.description,
+      etat: item.etat,
+      site: sites[item.site]._id,
+      dateInstallation: installationDate,
+      dateFinGarantie: warrantyDate,
+    };
+  });
+
+  const createdEquipment = await Equipment.create(equipment);
+  console.log(`Équipements créés : ${createdEquipment.length}`);
+  return createdEquipment;
+}
+
+async function configureSeedTechnicians(users, sites) {
+  users.tech1.disponible = false;
+  users.tech1.location = undefined;
+  users.tech1.locationUpdatedAt = null;
+  users.tech1.activeIntervention = null;
+  await users.tech1.save();
+
+  users.tech2.disponible = true;
+  users.tech2.location = sites[4].location;
+  users.tech2.locationUpdatedAt = new Date();
+  users.tech2.activeIntervention = null;
+  await users.tech2.save();
+}
+
+async function seedInterventions(users, sites, equipment) {
   const now = new Date();
 
   const configurations = [
-    { statut: "a_prendre_en_charge", site: 0, client: "client1", daysAgo: 1 },
-    { statut: "a_prendre_en_charge", site: 1, client: "client1", daysAgo: 2 },
-    { statut: "a_prendre_en_charge", site: 3, client: "client2", daysAgo: 3 },
-    { statut: "a_prendre_en_charge", site: 2, client: "client1", daysAgo: 4 },
-    { statut: "a_prendre_en_charge", site: 5, client: "client2", daysAgo: 5 },
+    { statut: "a_prendre_en_charge", site: 0, equipment: 0, client: "client1", priorite: "critical", daysAgo: 0.06 },
+    { statut: "a_prendre_en_charge", site: 1, equipment: 2, client: "client1", priorite: "high", daysAgo: 0.05 },
+    { statut: "a_prendre_en_charge", site: 3, equipment: 6, client: "client2", priorite: "normal", daysAgo: 0.1 },
+    { statut: "a_prendre_en_charge", site: 2, equipment: 4, client: "client1", priorite: "low", daysAgo: 0.2 },
+    { statut: "a_prendre_en_charge", site: 5, equipment: 11, client: "client2", priorite: "critical", daysAgo: 0.05 },
     {
       statut: "affectee",
       site: 4,
+      equipment: 8,
       client: "client2",
-      tech: "tech2",
+      tech: "tech1",
+      priorite: "high",
       daysAgo: 6,
     },
     {
       statut: "en_cours",
       site: 0,
+      equipment: 1,
       client: "client1",
       tech: "tech1",
-      daysAgo: 7,
-    },
-
-    {
-      statut: "affectee",
-      site: 2,
-      client: "client1",
-      tech: "tech1",
-      daysAgo: 4,
-    },
-    {
-      statut: "affectee",
-      site: 4,
-      client: "client2",
-      tech: "tech2",
-      daysAgo: 5,
-    },
-
-    {
-      statut: "en_cours",
-      site: 0,
-      client: "client1",
-      tech: "tech1",
-      daysAgo: 6,
-    },
-    {
-      statut: "en_cours",
-      site: 5,
-      client: "client2",
-      tech: "tech2",
+      priorite: "critical",
       daysAgo: 7,
     },
 
     {
       statut: "terminee",
+      site: 2,
+      equipment: 4,
+      client: "client1",
+      tech: "tech2",
+      priorite: "normal",
+      daysAgo: 4,
+      duration: 60,
+    },
+    {
+      statut: "terminee",
+      site: 4,
+      equipment: 8,
+      client: "client2",
+      tech: "tech2",
+      priorite: "high",
+      daysAgo: 5,
+      duration: 60,
+    },
+
+    {
+      statut: "terminee",
+      site: 0,
+      equipment: 1,
+      client: "client1",
+      tech: "tech2",
+      priorite: "normal",
+      daysAgo: 6,
+      duration: 45,
+    },
+    {
+      statut: "terminee",
+      site: 5,
+      equipment: 11,
+      client: "client2",
+      tech: "tech2",
+      priorite: "high",
+      daysAgo: 7,
+      duration: 60,
+    },
+
+    {
+      statut: "terminee",
       site: 1,
+      equipment: 2,
       client: "client1",
       tech: "tech1",
+      priorite: "normal",
       daysAgo: 8,
       duration: 30,
     },
     {
       statut: "terminee",
       site: 3,
+      equipment: 6,
       client: "client2",
       tech: "tech2",
+      priorite: "normal",
       daysAgo: 9,
       duration: 90,
     },
     {
       statut: "terminee",
       site: 4,
+      equipment: 8,
       client: "client2",
       tech: "tech1",
+      priorite: "high",
       daysAgo: 10,
       duration: 30,
     },
@@ -391,25 +611,25 @@ async function seedInterventions(users, sites) {
       titre: "Réparation d’une fuite sur la conduite d’eau",
       description:
         "Une fuite a été repérée près du raccord principal à l’entrée du dépôt agricole.",
-      note: "La demande est prise en charge. Le matériel nécessaire à la réparation est en préparation.",
+      note: "Le raccord a été remplacé et la conduite a été testée sans nouvelle fuite.",
     },
     {
       titre: "Entretien du tableau électrique",
       description:
         "Un contrôle préventif du tableau électrique est demandé après plusieurs coupures courtes.",
-      note: "Rendez-vous confirmé avec le responsable du site pour vérifier le tableau.",
+      note: "Le tableau a été contrôlé et les connexions ont été resserrées.",
     },
     {
       titre: "Remise en service de la pompe de transfert",
       description:
         "La pompe de transfert s’arrête avant d’avoir rempli complètement la cuve de stockage.",
-      note: "Le filtre est nettoyé. Un essai de débit est en cours avant la remise en service.",
+      note: "Le filtre a été nettoyé et le débit est stable après un cycle complet.",
     },
     {
       titre: "Recherche de panne sur le groupe de secours",
       description:
         "Le groupe de secours démarre, mais ne prend pas le relais lors d’une coupure simulée.",
-      note: "Le démarrage est normal. Le contrôle du commutateur de transfert est en cours.",
+      note: "Le commutateur de transfert a été réglé et testé pendant une coupure simulée.",
     },
     {
       titre: "Réglage de la pompe de distribution",
@@ -435,6 +655,7 @@ async function seedInterventions(users, sites) {
     const client = users[config.client];
     const technicien = config.tech ? users[config.tech] : null;
     const site = sites[config.site];
+    const equipement = equipment[config.equipment];
     const detail = interventionDetails[index];
 
     const createdAt = new Date(
@@ -488,13 +709,17 @@ async function seedInterventions(users, sites) {
     return {
       titre: detail.titre,
       description: detail.description,
+      priorite: config.priorite,
+      ...calculateSlaDeadlines(config.priorite, createdAt),
       client: client._id,
       site: site._id,
+      equipement: equipement._id,
       secteur: site.secteur,
       technicien: technicien?._id || null,
       location: site.location,
       statut: config.statut,
       dateCloture,
+      dateAcceptation: dateAffectation,
       historique,
       notes: [
         {
@@ -511,7 +736,69 @@ async function seedInterventions(users, sites) {
   const createdInterventions = await Intervention.create(interventions);
 
   console.log(`Interventions créées : ${createdInterventions.length}`);
-  return createdInterventions.length;
+  return createdInterventions;
+}
+
+async function seedNotifications(users, interventions) {
+  const now = new Date();
+  const openIntervention = interventions.find(
+    (intervention) => intervention.statut === "a_prendre_en_charge",
+  );
+  const assignedIntervention = interventions.find(
+    (intervention) => intervention.statut === "affectee",
+  );
+  const activeIntervention = interventions.find(
+    (intervention) => intervention.statut === "en_cours",
+  );
+  const completedIntervention = interventions.find(
+    (intervention) => intervention.statut === "terminee",
+  );
+
+  const sampleNotifications = [
+    {
+      recipient: users.tech2._id,
+      type: "new_intervention",
+      message: `Nouvelle intervention ${openIntervention.priorite} : ${openIntervention.titre}`,
+      intervention: openIntervention._id,
+      createdAt: new Date(now.getTime() - 5 * 60 * 1000),
+      readAt: null,
+    },
+    {
+      recipient: assignedIntervention.client,
+      type: "intervention_accepted",
+      message: `Votre intervention « ${assignedIntervention.titre} » a été prise en charge`,
+      intervention: assignedIntervention._id,
+      createdAt: assignedIntervention.dateAcceptation,
+      readAt: new Date(assignedIntervention.dateAcceptation.getTime() + 2 * 60 * 1000),
+    },
+    {
+      recipient: activeIntervention.client,
+      type: "intervention_started",
+      message: `Le technicien a commencé « ${activeIntervention.titre} »`,
+      intervention: activeIntervention._id,
+      createdAt: activeIntervention.historique.find((entry) => entry.statut === "en_cours").date,
+      readAt: new Date(activeIntervention.historique.find((entry) => entry.statut === "en_cours").date.getTime() + 2 * 60 * 1000),
+    },
+    {
+      recipient: completedIntervention.client,
+      type: "intervention_completed",
+      message: `L’intervention « ${completedIntervention.titre} » est terminée`,
+      intervention: completedIntervention._id,
+      createdAt: completedIntervention.dateCloture,
+      readAt: new Date(completedIntervention.dateCloture.getTime() + 2 * 60 * 1000),
+    },
+    {
+      recipient: activeIntervention.client,
+      type: "new_note",
+      message: `Une note a été ajoutée à « ${activeIntervention.titre} »`,
+      intervention: activeIntervention._id,
+      createdAt: activeIntervention.updatedAt,
+      readAt: new Date(activeIntervention.updatedAt.getTime() + 2 * 60 * 1000),
+    },
+  ];
+
+  await Notification.create(sampleNotifications);
+  console.log(`Notifications d’exemple créées : ${sampleNotifications.length}`);
 }
 
 async function runSeed() {
@@ -527,15 +814,20 @@ async function runSeed() {
     const users = await seedUsers();
 
     const sites = await seedSites(users);
+    const equipment = await seedEquipment(sites);
+    await configureSeedTechnicians(users, sites);
 
-    const interventionCount = await seedInterventions(users, sites);
+    const interventions = await seedInterventions(users, sites, equipment);
+    await seedNotifications(users, interventions);
 
     console.log("--------------------------------");
     console.log("SEED TERMINÉ AVEC SUCCÈS");
     console.log("2 clients");
     console.log("2 techniciens");
     console.log("6 sites");
-    console.log(`${interventionCount} interventions`);
+    console.log(`${equipment.length} équipements`);
+    console.log(`${interventions.length} interventions avec priorité et échéances SLA`);
+    console.log("1 technicien disponible avec position enregistrée");
     console.log("--------------------------------");
   } catch (error) {
     console.error("Erreur pendant le seed :", error);

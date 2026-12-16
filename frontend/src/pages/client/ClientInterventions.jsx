@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getMyInterventions } from "../../services/intervention.service";
 import { getAllSecteurs } from "../../services/secteur.service";
+import PriorityBadge from "../../components/common/PriorityBadge";
+import SlaBadge from "../../components/common/SlaBadge";
 
 const statuts = {
   a_prendre_en_charge: "À prendre en charge",
@@ -13,7 +15,7 @@ const statuts = {
 export default function ClientInterventions() {
   const [interventions, setInterventions] = useState([]);
   const [secteurs, setSecteurs] = useState([]);
-  const [filters, setFilters] = useState({ statut: "", secteur: "" });
+  const [filters, setFilters] = useState({ statut: "", secteur: "", priorite: "", enRetard: "" });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -32,6 +34,8 @@ export default function ClientInterventions() {
         const params = {};
         if (filters.statut) params.statut = filters.statut;
         if (filters.secteur) params.secteur = filters.secteur;
+        if (filters.priorite) params.priorite = filters.priorite;
+        if (filters.enRetard) params.enRetard = true;
 
         const response = await getMyInterventions(params);
         setInterventions(response.data || []);
@@ -68,7 +72,7 @@ export default function ClientInterventions() {
           <h2 className="section-title">Filtrer les demandes</h2>
           <p className="mt-1 text-sm text-slate-500">Affinez la liste par statut ou secteur.</p>
         </div>
-        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1fr_1fr_auto]">
+        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1fr_1fr_1fr_1fr_auto]">
         <div>
           <label htmlFor="filter-status" className="ui-label">
             Statut
@@ -119,10 +123,43 @@ export default function ClientInterventions() {
         </div>
 
         <div>
+          <label htmlFor="filter-priority" className="ui-label">
+            Priorité
+          </label>
+          <select
+            id="filter-priority"
+            className="ui-input"
+            value={filters.priorite}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, priorite: event.target.value }))
+            }
+          >
+            <option value="">Toutes les priorités</option>
+            <option value="critical">Critique</option>
+            <option value="high">Élevée</option>
+            <option value="normal">Normale</option>
+            <option value="low">Faible</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="filter-sla" className="ui-label">SLA</label>
+          <select
+            id="filter-sla"
+            className="ui-input"
+            value={filters.enRetard}
+            onChange={(event) => setFilters((current) => ({ ...current, enRetard: event.target.value }))}
+          >
+            <option value="">Tous les délais</option>
+            <option value="true">En retard</option>
+          </select>
+        </div>
+
+        <div>
           <button
             type="button"
             className="ui-button ui-button-quiet w-full"
-            onClick={() => setFilters({ statut: "", secteur: "" })}
+            onClick={() => setFilters({ statut: "", secteur: "", priorite: "", enRetard: "" })}
           >
             Effacer
           </button>
@@ -151,9 +188,13 @@ export default function ClientInterventions() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <strong className="text-base text-ink-950">{intervention.titre}</strong>
-                <span className="ui-badge">
-                  {statuts[intervention.statut] || intervention.statut}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <PriorityBadge value={intervention.priorite} />
+                  <SlaBadge value={intervention.sla?.status} />
+                  <span className="ui-badge">
+                    {statuts[intervention.statut] || intervention.statut}
+                  </span>
+                </div>
               </div>
               <div className="mt-2 text-sm text-slate-500">
                 {intervention.site?.nom} · {intervention.secteur?.libelle}

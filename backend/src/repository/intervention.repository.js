@@ -1,8 +1,16 @@
 import Intervention from "../models/intervention.model.js";
 import mongoose from "mongoose";
+import {
+  NEARBY_PRIORITY_BONUS_KM,
+  PRIORITY_RANK,
+} from "../config/interventionPriority.js";
 
 export async function existsInterventionBySite(siteId) {
   return await Intervention.exists({ site: siteId });
+}
+
+export async function existsInterventionByEquipment(equipmentId) {
+  return await Intervention.exists({ equipement: equipmentId });
 }
 
 export async function createIntervention(interventionData) {
@@ -14,13 +22,17 @@ export async function createIntervention(interventionData) {
 export async function findInterventions(filters) {
   return await Intervention.find(filters)
     .populate("site", "nom adresse")
+    .populate("equipement", "nom reference numeroSerie categorie etat dateFinGarantie")
     .populate("secteur", "code libelle actif")
     .populate("client", "nom email")
     .populate("technicien", "nom email")
     .sort({ createdAt: -1 });
 }
 
-export async function findNearbyInterventions(location, rayon) {
+export async function findNearbyInterventions(location, rayon, priorite) {
+  const query = { statut: "a_prendre_en_charge" };
+  if (priorite) query.priorite = priorite;
+
   return await Intervention.aggregate([
     {
       $geoNear: {
@@ -28,11 +40,33 @@ export async function findNearbyInterventions(location, rayon) {
         distanceField: "distance",
         maxDistance: rayon * 1000,
         spherical: true,
-        query: {
-          statut: "a_prendre_en_charge",
+        query,
+      },
+    },
+    {
+      $addFields: {
+        priorityAdjustedDistance: {
+          $subtract: [
+            { $divide: ["$distance", 1000] },
+            {
+              $multiply: [
+                {
+                  $switch: {
+                    branches: Object.entries(PRIORITY_RANK).map(([value, rank]) => ({
+                      case: { $eq: ["$priorite", value] },
+                      then: rank,
+                    })),
+                    default: PRIORITY_RANK.normal,
+                  },
+                },
+                NEARBY_PRIORITY_BONUS_KM,
+              ],
+            },
+          ],
         },
       },
     },
+    { $sort: { priorityAdjustedDistance: 1, distance: 1 } },
     {
       $lookup: {
         from: "sites",
@@ -55,13 +89,12 @@ export async function findNearbyInterventions(location, rayon) {
     {
       $unwind: "$secteur",
     },
-    {
-      $limit: 5,
-    },
+    { $limit: 5 },
     {
       $project: {
         titre: 1,
         description: 1,
+        priorite: 1,
         statut: 1,
         location: 1,
         distance: { $round: [{ $divide: ["$distance", 1000] }, 2] },
@@ -79,6 +112,35 @@ export async function findNearbyInterventions(location, rayon) {
   ]);
 }
 
+export async function updateInterventionPriority(
+  interventionId,
+  clientId,
+  priorite,
+  deadlines,
+) {
+  return await Intervention.findOneAndUpdate(
+    {
+      _id: interventionId,
+      client: clientId,
+      statut: "a_prendre_en_charge",
+      technicien: null,
+    },
+    {
+      $set: {
+        priorite,
+        ...deadlines,
+        responseSlaNotifiedAt: null,
+        resolutionSlaNotifiedAt: null,
+      },
+    },
+    { new: true, runValidators: true },
+  )
+    .populate("site", "nom adresse")
+    .populate("secteur", "code libelle actif")
+    .populate("client", "nom email")
+    .populate("technicien", "nom email");
+}
+
 export async function hasActiveIntervention(technicienId) {
   return await Intervention.exists({
     technicien: technicienId,
@@ -89,6 +151,7 @@ export async function hasActiveIntervention(technicienId) {
 }
 
 export async function claimIntervention(interventionId, technicienId) {
+  const acceptedAt = new Date();
   return await Intervention.findOneAndUpdate(
     {
       _id: interventionId,
@@ -99,12 +162,13 @@ export async function claimIntervention(interventionId, technicienId) {
       $set: {
         technicien: technicienId,
         statut: "affectee",
+        dateAcceptation: acceptedAt,
       },
       $push: {
         historique: {
           statut: "affectee",
           acteur: technicienId,
-          date: new Date(),
+          date: acceptedAt,
         },
       },
     },
@@ -114,6 +178,7 @@ export async function claimIntervention(interventionId, technicienId) {
     },
   )
     .populate("site", "nom adresse")
+    .populate("client", "nom email")
     .populate("secteur", "code libelle")
     .populate("technicien", "nom email");
 }
@@ -213,11 +278,12 @@ export async function findInterventionHistory(
 
   return await Intervention.findOne(filters)
     .select(
-      "titre statut client technicien site secteur historique notes dateCloture createdAt",
+      "titre statut priorite client technicien site equipement secteur historique notes dateCloture createdAt responseDeadline resolutionDeadline dateAcceptation",
     )
     .populate("client", "nom email")
     .populate("technicien", "nom email")
     .populate("site", "nom adresse")
+    .populate("equipement", "nom reference numeroSerie categorie description etat dateFinGarantie")
     .populate("secteur", "code libelle")
     .populate("historique.acteur", "nom email")
     .populate("notes.auteur", "nom email");
