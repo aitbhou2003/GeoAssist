@@ -77,30 +77,33 @@ export default function TechnicienDashboard() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="d-flex justify-content-between align-items-center">
+    <main className="page-shell">
+      <header className="page-header">
         <div>
-          <h1>Technicien Dashboard</h1>
-          <p>Bienvenue {user?.nom} dans votre espace technicien.</p>
+          <p className="eyebrow">Espace technicien</p>
+          <h1 className="page-title">Bonjour, {user?.nom || "Technicien"}</h1>
+          <p className="page-subtitle">Gérez votre position, votre disponibilité et vos missions.</p>
         </div>
 
-        <button className="btn btn-danger" onClick={handleLogout}>
+        <button className="ui-button ui-button-quiet" onClick={handleLogout}>
           Déconnexion
         </button>
-      </div>
-      <section className="card card-body mt-4">
-        <h2 className="h5">Ma position</h2>
-        <NearbyInterventions initialAvailability={user?.disponible ?? false} />
-        <TechnicianMissions />
-        <p>
-          Utilisez la position du navigateur ou cliquez sur la carte pour la
-          choisir.
-        </p>
+      </header>
 
-        <div className="d-flex gap-2 mb-3">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(22rem,1.08fr)]">
+        <section className="ui-card">
+          <div className="mb-5">
+            <p className="eyebrow">Géolocalisation</p>
+            <h2 className="section-title">Ma position</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Utilisez la position du navigateur ou cliquez sur la carte pour la choisir.
+            </p>
+          </div>
+
+          <div className="mb-4 flex flex-wrap gap-2">
           <button
             type="button"
-            className="btn btn-outline-primary"
+            className="ui-button ui-button-quiet"
             onClick={getBrowserPosition}
           >
             Utiliser ma position actuelle
@@ -108,24 +111,32 @@ export default function TechnicienDashboard() {
 
           <button
             type="button"
-            className="btn btn-primary"
+            className="ui-button ui-button-primary"
             onClick={savePosition}
             disabled={savingPosition || !position}
           >
             {savingPosition ? "Enregistrement…" : "Enregistrer la position"}
           </button>
-        </div>
+          </div>
 
-        {positionMessage && <p role="status">{positionMessage}</p>}
+          {positionMessage && <p className="ui-alert ui-alert-info" role="status">{positionMessage}</p>}
 
-        {position && (
-          <p className="small text-muted">
+          {position && (
+          <p className="mb-3 text-xs font-medium text-slate-500">
             Latitude : {position.lat} · Longitude : {position.lng}
           </p>
-        )}
+          )}
 
-        <TechnicienPositionMap position={position} onSelect={setPosition} />
-      </section>
-    </div>
+          <div className="map-frame">
+            <TechnicienPositionMap position={position} onSelect={setPosition} />
+          </div>
+        </section>
+
+        <div className="space-y-6">
+          <NearbyInterventions initialAvailability={user?.disponible ?? false} />
+          <TechnicianMissions />
+        </div>
+      </div>
+    </main>
   );
 }

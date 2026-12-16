@@ -21,7 +21,6 @@ export default function ClientSites() {
   const [editingSite, setEditingSite] = useState(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
-
   const location = useLocation();
 const navigate = useNavigate();
 
@@ -39,7 +38,9 @@ useEffect(() => {
       state: null,
     });
   }
+
 }, [location, loading, sites, navigate]);
+
 
   const {
     register,
@@ -160,72 +161,77 @@ useEffect(() => {
   };
 
   return (
-    <div className="container-fluid p-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <main className="page-shell">
+      <header className="page-header">
         <div>
-          <h2 className="mb-1">Gestion de mes sites</h2>
-          <p className="text-muted mb-0">
-            Cliquez sur la carte pour définir la position [longitude, latitude]
+          <p className="eyebrow">Votre implantation</p>
+          <h1 className="page-title">Gestion de mes sites</h1>
+          <p className="page-subtitle">
+            Cliquez dans un secteur sur la carte pour placer ou déplacer un site.
           </p>
         </div>
-        <Link to="/client" className="btn btn-outline-secondary">
+        <Link to="/client" className="ui-button ui-button-quiet">
           Retour au tableau de bord
         </Link>
-      </div>
+      </header>
 
       {feedback.message && (
-        <div className={`alert alert-${feedback.type}`}>{feedback.message}</div>
+        <div className={`ui-alert ui-alert-${feedback.type}`} role="status">{feedback.message}</div>
       )}
 
-      <div className="row g-4">
-        <div className="col-lg-4">
-          <div className="card shadow-sm border-0">
-            <div className="card-body">
-              <h5 className="card-title mb-3">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(19rem,0.36fr)_minmax(0,0.64fr)]">
+        <section className="ui-card">
+              <div className="mb-6">
+                <p className="eyebrow">{editingSite ? "Modification" : "Nouvel emplacement"}</p>
+                <h2 className="section-title">
                 {editingSite
                   ? `Modifier : ${editingSite.nom}`
                   : "Créer un site"}
-              </h5>
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Complétez les informations, puis choisissez un point dans le secteur correspondant.
+                </p>
+              </div>
 
-              <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                <div className="mb-3">
-                  <label className="form-label fw-semibold small">
+              <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+                <div>
+                  <label className="ui-label">
                     Nom du site
                   </label>
                   <input
                     type="text"
-                    className={`form-control ${errors.nom ? "is-invalid" : ""}`}
+                    className={`ui-input ${errors.nom ? "ui-input-error" : ""}`}
                     placeholder="Ex: Entrepôt Benguerir"
                     {...register("nom")}
                   />
                   {errors.nom && (
-                    <div className="invalid-feedback">{errors.nom.message}</div>
+                    <span className="ui-field-error">{errors.nom.message}</span>
                   )}
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold small">
+                <div>
+                  <label className="ui-label">
                     Adresse
                   </label>
                   <input
                     type="text"
-                    className={`form-control ${errors.adresse ? "is-invalid" : ""}`}
+                    className={`ui-input ${errors.adresse ? "ui-input-error" : ""}`}
                     placeholder="Ex: Avenue Mohammed VI"
                     {...register("adresse")}
                   />
                   {errors.adresse && (
-                    <div className="invalid-feedback">
+                    <span className="ui-field-error">
                       {errors.adresse.message}
-                    </div>
+                    </span>
                   )}
                 </div>
 
-                <div className="mb-3">
-                  <label className="form-label fw-semibold small">
+                <div>
+                  <label className="ui-label">
                     Secteur actif
                   </label>
                   <select
-                    className={`form-select ${errors.secteur ? "is-invalid" : ""}`}
+                    className={`ui-input ${errors.secteur ? "ui-input-error" : ""}`}
                     {...register("secteur")}
                   >
                     <option value="">-- Choisir un secteur actif --</option>
@@ -236,25 +242,25 @@ useEffect(() => {
                     ))}
                   </select>
                   {errors.secteur && (
-                    <div className="invalid-feedback">
+                    <span className="ui-field-error">
                       {errors.secteur.message}
-                    </div>
+                    </span>
                   )}
                 </div>
 
-                <div className="mb-3 p-2 bg-light rounded border small">
-                  <strong>Position sélectionnée :</strong>
-                  <div className="text-muted">
+                <div className="map-hint">
+                  <strong className="block text-xs uppercase tracking-wide">Position sélectionnée</strong>
+                  <div className="mt-1 text-brand-700">
                     {selectedPosition
                       ? `Lng: ${selectedPosition.lng} | Lat: ${selectedPosition.lat}`
                       : "Cliquez sur la carte à droite"}
                   </div>
                 </div>
 
-                <div className="d-flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="submit"
-                    className="btn btn-primary"
+                    className="ui-button ui-button-primary"
                     disabled={isSubmitting}
                   >
                     {editingSite ? "Enregistrer" : "Créer le site"}
@@ -262,7 +268,7 @@ useEffect(() => {
                   {editingSite && (
                     <button
                       type="button"
-                      className="btn btn-outline-secondary"
+                      className="ui-button ui-button-quiet"
                       onClick={handleCancelEdit}
                     >
                       Annuler
@@ -270,36 +276,52 @@ useEffect(() => {
                   )}
                 </div>
               </form>
-            </div>
-          </div>
-        </div>
+        </section>
 
-        <div className="col-lg-8">
+        <section>
+          <div className="mb-3 flex items-end justify-between gap-3 px-1">
+            <div>
+              <p className="eyebrow">Carte interactive</p>
+              <h2 className="section-title">Emplacement du site</h2>
+            </div>
+            <span className="hidden text-xs font-medium text-slate-400 sm:block">Zoom avec la molette</span>
+          </div>
           {loading ? (
-            <div className="text-center p-5">Chargement de la carte...</div>
+            <div className="ui-card grid min-h-80 place-content-center justify-items-center gap-3 text-sm text-slate-500">
+              <span className="h-8 w-8 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" role="status" aria-label="Chargement" />
+              Chargement de la carte…
+            </div>
           ) : (
-            <ClientMap
-              secteurs={secteurs}
-              sites={sites}
-              selectedPosition={selectedPosition}
-              onSelectPosition={setSelectedPosition}
-              onEditSite={handleEdit}
-            />
+            <div className="map-frame">
+              <ClientMap
+                secteurs={secteurs}
+                sites={sites}
+                selectedPosition={selectedPosition}
+                onSelectPosition={setSelectedPosition}
+                onEditSite={handleEdit}
+              />
+            </div>
           )}
-        </div>
+        </section>
       </div>
 
-      <div className="card shadow-sm border-0 mt-4">
-        <div className="card-body">
-          <h5 className="mb-3">Mes sites ({sites.length})</h5>
+      <section className="ui-card mt-7">
+          <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Répertoire</p>
+              <h2 className="section-title">Mes sites</h2>
+            </div>
+            <span className="ui-badge">{sites.length} site{sites.length > 1 ? "s" : ""}</span>
+          </div>
           {sites.length === 0 ? (
-            <div className="alert alert-light border mb-0">
-              Aucun site enregistré.
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center">
+              <p className="font-semibold text-ink-950">Aucun site enregistré</p>
+              <p className="mt-1 text-sm text-slate-500">Créez votre premier site à l’aide du formulaire et de la carte.</p>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
+            <div className="ui-table-wrap">
+              <table className="ui-table">
+                <thead>
                   <tr>
                     <th>Nom</th>
                     <th>Adresse</th>
@@ -311,19 +333,19 @@ useEffect(() => {
                 <tbody>
                   {sites.map((site) => (
                     <tr key={site._id}>
-                      <td className="fw-semibold">{site.nom}</td>
+                      <td className="font-semibold text-ink-950">{site.nom}</td>
                       <td>{site.adresse}</td>
                       <td>
-                        <span className="badge bg-primary">
+                        <span className="ui-badge">
                           {site.secteur?.libelle || "N/A"}
                         </span>
                       </td>
-                      <td className="small text-muted">
+                      <td className="text-xs text-slate-500">
                         {site.location?.coordinates?.join(", ")}
                       </td>
-                      <td className="text-end">
+                      <td className="text-right">
                         <button
-                          className="btn btn-sm btn-outline-primary"
+                          className="ui-button ui-button-outline min-h-9 px-3 py-2 text-xs"
                           onClick={() => handleEdit(site)}
                         >
                           Modifier
@@ -335,8 +357,7 @@ useEffect(() => {
               </table>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

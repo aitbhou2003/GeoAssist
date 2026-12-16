@@ -87,21 +87,25 @@ export default function ClientReportForm() {
   }
 
   return (
-    <div className="container p-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Signaler une panne</h2>
-        <Link to="/client" className="btn btn-outline-secondary">
+    <main className="page-shell page-shell-narrow">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Nouvelle demande</p>
+          <h1 className="page-title">Signaler une panne</h1>
+          <p className="page-subtitle">Décrivez le problème et indiquez le site concerné.</p>
+        </div>
+        <Link to="/client" className="ui-button ui-button-quiet">
           Retour au tableau de bord
         </Link>
-      </div>
+      </header>
 
       {feedback.message && (
-        <div className={`alert alert-${feedback.type}`}>
+        <div className={`ui-alert ui-alert-${feedback.type}`} role="status">
           {feedback.message}
           {feedback.type === "success" && (
             <button
               type="button"
-              className="btn btn-sm btn-outline-success ms-3"
+              className="ui-button ui-button-outline min-h-9 px-3 py-2 text-xs"
               onClick={() => navigate("/client")}
             >
               Terminer
@@ -111,24 +115,27 @@ export default function ClientReportForm() {
       )}
 
       {loading ? (
-        <p>Chargement de vos sites…</p>
+        <div className="ui-card grid min-h-48 place-content-center justify-items-center gap-3 text-sm text-slate-500">
+          <span className="h-8 w-8 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" role="status" aria-label="Chargement" />
+          Chargement de vos sites…
+        </div>
       ) : sites.length === 0 ? (
-        <div className="alert alert-warning">
-          Vous devez créer un site avant de signaler une panne.
-          <Link to="/client/sites" className="alert-link ms-2">
+        <div className="ui-alert ui-alert-warning">
+          <span>Vous devez créer un site avant de signaler une panne.</span>
+          <Link to="/client/sites" className="font-bold underline underline-offset-2">
             Gérer mes sites
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="card card-body shadow-sm">
-          <div className="mb-3">
-            <label htmlFor="site" className="form-label">
+        <form onSubmit={handleSubmit} className="ui-card max-w-3xl space-y-5">
+          <div>
+            <label htmlFor="site" className="ui-label">
               Site concerné
             </label>
             <select
               id="site"
               name="site"
-              className="form-select"
+              className="ui-input"
               value={form.site}
               onChange={handleChange}
               required
@@ -142,14 +149,14 @@ export default function ClientReportForm() {
             </select>
           </div>
 
-          <div className="mb-3">
-            <label htmlFor="titre" className="form-label">
+          <div>
+            <label htmlFor="titre" className="ui-label">
               Titre de la panne
             </label>
             <input
               id="titre"
               name="titre"
-              className="form-control"
+              className="ui-input"
               value={form.titre}
               onChange={handleChange}
               minLength={3}
@@ -157,14 +164,14 @@ export default function ClientReportForm() {
             />
           </div>
 
-          <div className="mb-3">
-            <label htmlFor="description" className="form-label">
+          <div>
+            <label htmlFor="description" className="ui-label">
               Description
             </label>
             <textarea
               id="description"
               name="description"
-              className="form-control"
+              className="ui-input min-h-32 resize-y"
               rows={4}
               value={form.description}
               onChange={handleChange}
@@ -175,13 +182,13 @@ export default function ClientReportForm() {
 
           <button
             type="submit"
-            className="btn btn-primary align-self-start"
+            className="ui-button ui-button-primary"
             disabled={submitting}
           >
             {submitting ? "Envoi…" : "Signaler la panne"}
           </button>
         </form>
       )}
-    </div>
+    </main>
   );
 }

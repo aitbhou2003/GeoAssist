@@ -7,10 +7,9 @@ export default function ProtectedRoute({ allowedRoles }) {
 
   if (loading) {
     return (
-      <div className="d-flex justify-content-center align-items-center vh-100">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
+      <div className="grid min-h-screen place-content-center justify-items-center gap-4 bg-[#f2f6fa] text-sm font-medium text-slate-500">
+        <span className="h-9 w-9 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" role="status" aria-label="Chargement…" />
+        Chargement de votre espace…
       </div>
     );
   }

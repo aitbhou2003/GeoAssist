@@ -49,24 +49,33 @@ export default function ClientInterventions() {
   }, [filters]);
 
   return (
-    <div className="container p-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Mes signalements</h2>
-        <Link to="/client/interventions/nouveau" className="btn btn-success">
+    <main className="page-shell page-shell-narrow">
+      <header className="page-header">
+        <div>
+          <p className="eyebrow">Suivi des demandes</p>
+          <h1 className="page-title">Mes signalements</h1>
+          <p className="page-subtitle">Consultez les demandes et leur avancement par secteur.</p>
+        </div>
+        <Link to="/client/interventions/nouveau" className="ui-button ui-button-success">
           Signaler une panne
         </Link>
-      </div>
+      </header>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && <div className="ui-alert ui-alert-danger" role="alert">{error}</div>}
 
-      <div className="row g-3 mb-4">
-        <div className="col-md-5">
-          <label htmlFor="filter-status" className="form-label">
+      <section className="ui-card mb-6">
+        <div className="mb-5">
+          <h2 className="section-title">Filtrer les demandes</h2>
+          <p className="mt-1 text-sm text-slate-500">Affinez la liste par statut ou secteur.</p>
+        </div>
+        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-[1fr_1fr_auto]">
+        <div>
+          <label htmlFor="filter-status" className="ui-label">
             Statut
           </label>
           <select
             id="filter-status"
-            className="form-select"
+            className="ui-input"
             value={filters.statut}
             onChange={(event) =>
               setFilters((current) => ({
@@ -84,13 +93,13 @@ export default function ClientInterventions() {
           </select>
         </div>
 
-        <div className="col-md-5">
-          <label htmlFor="filter-sector" className="form-label">
+        <div>
+          <label htmlFor="filter-sector" className="ui-label">
             Secteur
           </label>
           <select
             id="filter-sector"
-            className="form-select"
+            className="ui-input"
             value={filters.secteur}
             onChange={(event) =>
               setFilters((current) => ({
@@ -109,47 +118,53 @@ export default function ClientInterventions() {
           </select>
         </div>
 
-        <div className="col-md-2 d-flex align-items-end">
+        <div>
           <button
             type="button"
-            className="btn btn-outline-secondary w-100"
+            className="ui-button ui-button-quiet w-full"
             onClick={() => setFilters({ statut: "", secteur: "" })}
           >
             Effacer
           </button>
         </div>
-      </div>
+        </div>
+      </section>
 
       {loading ? (
-        <p>Chargement des signalements…</p>
+        <div className="ui-card grid min-h-48 place-content-center justify-items-center gap-3 text-sm text-slate-500">
+          <span className="h-8 w-8 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" role="status" aria-label="Chargement" />
+          Chargement des signalements…
+        </div>
       ) : interventions.length === 0 ? (
-        <div className="alert alert-light border">
-          Aucun signalement ne correspond aux filtres.
+        <div className="ui-card text-center">
+          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-xl text-brand-600" aria-hidden="true">⌕</span>
+          <h2 className="section-title">Aucun signalement trouvé</h2>
+          <p className="mt-2 text-sm text-slate-500">Modifiez les filtres ou créez une nouvelle demande.</p>
         </div>
       ) : (
-        <div className="list-group">
+        <section className="ui-list">
           {interventions.map((intervention) => (
             <Link
               key={intervention._id}
               to={`/client/interventions/${intervention._id}`}
-              className="list-group-item list-group-item-action"
+              className="ui-list-link"
             >
-              <div className="d-flex justify-content-between gap-3">
-                <strong>{intervention.titre}</strong>
-                <span className="badge text-bg-primary">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <strong className="text-base text-ink-950">{intervention.titre}</strong>
+                <span className="ui-badge">
                   {statuts[intervention.statut] || intervention.statut}
                 </span>
               </div>
-              <div className="text-muted small mt-1">
+              <div className="mt-2 text-sm text-slate-500">
                 {intervention.site?.nom} · {intervention.secteur?.libelle}
               </div>
-              <div className="small mt-2">
+              <div className="mt-3 text-xs font-medium text-slate-400">
                 {new Date(intervention.createdAt).toLocaleString()}
               </div>
             </Link>
           ))}
-        </div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }

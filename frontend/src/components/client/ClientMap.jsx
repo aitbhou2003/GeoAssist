@@ -159,7 +159,7 @@ function ClientMap({
               <br />
               <button
                 type="button"
-                className="btn btn-sm btn-primary mt-2"
+                className="ui-button ui-button-primary mt-2 min-h-9 px-3 py-2 text-xs"
                 onClick={() => onEditSite?.(site)}
               >
                 Modifier ce site

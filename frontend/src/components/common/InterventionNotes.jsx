@@ -38,17 +38,17 @@ export default function InterventionNotes({
   }
 
   return (
-    <div className="mt-3">
-      <h4 className="h6">Observations</h4>
+    <div className="mt-5 border-t border-slate-100 pt-4">
+      <h4 className="text-sm font-bold text-ink-950">Observations</h4>
 
       {notes.length === 0 ? (
-        <p className="small text-muted">Aucune observation.</p>
+        <p className="mt-2 text-xs text-slate-500">Aucune observation.</p>
       ) : (
-        <ul className="list-group mb-3">
+        <ul className="ui-list mt-3">
           {notes.map((note, index) => (
-            <li className="list-group-item" key={`${note.date}-${index}`}>
-              <p className="mb-1">{note.text}</p>
-              <small className="text-muted">
+            <li className="ui-list-item" key={`${note.date}-${index}`}>
+              <p className="mb-1 text-sm text-slate-700">{note.text}</p>
+              <small className="text-xs text-slate-400">
                 {note.auteur?.nom || note.auteur?.email || "Utilisateur"}
                 {" · "}
                 {note.date ? new Date(note.date).toLocaleString() : ""}
@@ -60,12 +60,12 @@ export default function InterventionNotes({
 
       {canAdd && (
         <form onSubmit={handleSubmit}>
-          <label className="form-label" htmlFor={`note-${interventionId}`}>
+          <label className="ui-label mt-4" htmlFor={`note-${interventionId}`}>
             Ajouter une observation
           </label>
           <textarea
             id={`note-${interventionId}`}
-            className="form-control"
+            className="ui-input min-h-24 resize-y"
             rows={3}
             maxLength={1000}
             value={text}
@@ -73,7 +73,7 @@ export default function InterventionNotes({
           />
           <button
             type="submit"
-            className="btn btn-sm btn-primary mt-2"
+            className="ui-button ui-button-primary mt-3 min-h-10 px-3.5 py-2 text-xs"
             disabled={saving}
           >
             {saving ? "Envoi…" : "Ajouter"}
@@ -81,7 +81,7 @@ export default function InterventionNotes({
         </form>
       )}
 
-      {message && <p className="small mt-2 mb-0" role="status">{message}</p>}
+      {message && <p className="mt-2 text-xs font-medium text-brand-700" role="status">{message}</p>}
     </div>
   );
 }

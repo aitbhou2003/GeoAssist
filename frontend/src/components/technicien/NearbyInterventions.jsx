@@ -73,31 +73,37 @@ export default function NearbyInterventions({ initialAvailability = false }) {
   }
 
   return (
-    <section className="card card-body mt-4">
-      <h2 className="h5">Interventions à proximité</h2>
+    <section className="ui-card">
+      <div className="mb-5">
+        <p className="eyebrow">Missions disponibles</p>
+        <h2 className="section-title">À proximité</h2>
+      </div>
 
-      <p>
-        Disponibilité :{" "}
-        <strong>{available ? "Disponible" : "Indisponible"}</strong>
-      </p>
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+        <span className="text-sm font-medium text-slate-600">Ma disponibilité</span>
+        <span className={`inline-flex items-center gap-2 text-sm font-bold ${available ? "text-emerald-700" : "text-slate-500"}`}>
+          <span className={`h-2.5 w-2.5 rounded-full ${available ? "animate-[soft-pulse_2s_ease-in-out_infinite] bg-emerald-500" : "bg-slate-400"}`} />
+          {available ? "Disponible" : "Indisponible"}
+        </span>
+      </div>
 
       <button
         type="button"
-        className={`btn ${available ? "btn-outline-danger" : "btn-success"} align-self-start mb-3`}
+        className={`ui-button mb-5 w-full ${available ? "ui-button-quiet" : "ui-button-success"}`}
         onClick={toggleAvailability}
       >
         {available ? "Devenir indisponible" : "Devenir disponible"}
       </button>
 
-      <div className="row g-2 align-items-end">
-        <div className="col-sm-4">
-          <label htmlFor="search-radius" className="form-label">
+      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div>
+          <label htmlFor="search-radius" className="ui-label">
             Rayon de recherche (km)
           </label>
           <input
             id="search-radius"
             type="number"
-            className="form-control"
+            className="ui-input"
             min="0.1"
             max="50"
             step="0.1"
@@ -106,10 +112,10 @@ export default function NearbyInterventions({ initialAvailability = false }) {
           />
         </div>
 
-        <div className="col-sm-auto">
+        <div>
           <button
             type="button"
-            className="btn btn-primary"
+            className="ui-button ui-button-primary w-full sm:w-auto"
             onClick={search}
             disabled={!available || loading}
           >
@@ -119,33 +125,33 @@ export default function NearbyInterventions({ initialAvailability = false }) {
       </div>
 
       {message && (
-        <p className="mt-3 mb-0" role="status">
+        <p className="ui-alert ui-alert-info mt-4" role="status">
           {message}
         </p>
       )}
 
       {interventions.length > 0 && (
-        <div className="list-group mt-3">
+        <div className="mt-4 space-y-3">
           {interventions.map((intervention) => (
-            <div className="list-group-item" key={intervention._id}>
-              <div className="d-flex justify-content-between gap-3">
-                <strong>{intervention.titre}</strong>
-                <span className="badge text-bg-primary">
+            <article className="rounded-2xl border border-slate-200 bg-white p-4" key={intervention._id}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <strong className="text-sm text-ink-950">{intervention.titre}</strong>
+                <span className="ui-badge">
                   {Number(intervention.distance).toFixed(2)} km
                 </span>
               </div>
-              <div className="small text-muted mt-1">
+              <div className="mt-2 text-xs text-slate-500">
                 {intervention.site?.nom} · {intervention.secteur?.libelle}
               </div>
-              <p className="mb-0 mt-2">{intervention.description}</p>
+              <p className="mb-0 mt-3 text-sm leading-6 text-slate-600">{intervention.description}</p>
               <button
                 type="button"
-                className="btn btn-sm btn-success mt-2"
+                className="ui-button ui-button-success mt-4 min-h-10 px-3.5 py-2 text-xs"
                 onClick={() => handleAccept(intervention._id)}
               >
                 Prendre en charge
               </button>
-            </div>
+            </article>
           ))}
         </div>
       )}

@@ -150,26 +150,26 @@ async function seedUsers() {
 
   const users = await User.create([
     {
-      nom: "Client Rehamna 1",
+      nom: "Abdellah Ait Bhou",
       email: "client1@geoassist.test",
       password: clientPassword,
       role: "client",
     },
     {
-      nom: "Client Rehamna 2",
+      nom: "Amina El Fassi",
       email: "client2@geoassist.test",
       password: clientPassword,
       role: "client",
     },
     {
-      nom: "Technicien Rehamna 1",
+      nom: "Youssef Amrani",
       email: "technicien1@geoassist.test",
       password: technicienPassword,
       role: "technicien",
       disponible: false,
     },
     {
-      nom: "Technicien Rehamna 2",
+      nom: "Salma Benjelloun",
       email: "technicien2@geoassist.test",
       password: technicienPassword,
       role: "technicien",
@@ -189,37 +189,37 @@ async function seedSites(users) {
   const communes = [
     {
       code: "074270101",
-      nom: "Site Benguerir",
+      nom: "Centre logistique de Benguerir",
       adresse: "Centre-ville, Benguerir",
       client: users.client1,
     },
     {
       code: "074270117",
-      nom: "Site Sidi Bou Othmane",
+      nom: "Station de pompage de Sidi Bou Othmane",
       adresse: "Centre, Sidi Bou Othmane",
       client: users.client1,
     },
     {
       code: "074270705",
-      nom: "Site Bouchane",
+      nom: "Dépôt agricole de Bouchane",
       adresse: "Centre, Bouchane",
       client: users.client1,
     },
     {
       code: "074270723",
-      nom: "Site Skhour Rehamna",
+      nom: "Atelier de maintenance de Skhour Rehamna",
       adresse: "Centre, Skhour Rehamna",
       client: users.client2,
     },
     {
       code: "074270905",
-      nom: "Site Jaidate",
+      nom: "Coopérative agricole de Jaidate",
       adresse: "Centre, Jaidate",
       client: users.client2,
     },
     {
       code: "074270907",
-      nom: "Site Lamharra",
+      nom: "Centre technique de Lamharra",
       adresse: "Centre, Lamharra",
       client: users.client2,
     },
@@ -344,10 +344,98 @@ async function seedInterventions(users, sites) {
     },
   ];
 
+  const interventionDetails = [
+    {
+      titre: "Panne d’éclairage à l’entrée du centre logistique",
+      description:
+        "Les projecteurs de l’entrée principale ne s’allument plus depuis hier soir.",
+      note: "La panne concerne les projecteurs de l’entrée. L’accès au tableau électrique est libre.",
+    },
+    {
+      titre: "Contrôle de la pompe de distribution",
+      description:
+        "La pompe démarre avec un débit faible et s’arrête après quelques minutes.",
+      note: "Le problème est apparu après une baisse de pression dans le réseau.",
+    },
+    {
+      titre: "Défaut électrique dans l’atelier de maintenance",
+      description:
+        "Un circuit de prises se coupe régulièrement dans la zone de réparation.",
+      note: "Le défaut se produit lorsque plusieurs outils sont utilisés en même temps.",
+    },
+    {
+      titre: "Inspection du réseau d’irrigation",
+      description:
+        "Une baisse de pression a été signalée sur la conduite qui dessert les parcelles.",
+      note: "La baisse de pression est surtout visible le matin.",
+    },
+    {
+      titre: "Vérification du groupe électrogène",
+      description:
+        "Le groupe de secours émet un bruit inhabituel lors de son démarrage.",
+      note: "Le groupe fonctionne encore, mais doit être inspecté avant le prochain essai.",
+    },
+    {
+      titre: "Remplacement du disjoncteur principal",
+      description:
+        "Le disjoncteur principal déclenche de manière répétée dans le bâtiment de la coopérative.",
+      note: "Intervention prise en charge. Le technicien se rend sur le site avec un disjoncteur de remplacement.",
+    },
+    {
+      titre: "Diagnostic de la pompe de relevage",
+      description:
+        "La pompe de relevage ne s’active plus automatiquement lorsque le niveau augmente.",
+      note: "Le flotteur fonctionne. Le contrôle du contacteur et de l’alimentation est en cours.",
+    },
+    {
+      titre: "Réparation d’une fuite sur la conduite d’eau",
+      description:
+        "Une fuite a été repérée près du raccord principal à l’entrée du dépôt agricole.",
+      note: "La demande est prise en charge. Le matériel nécessaire à la réparation est en préparation.",
+    },
+    {
+      titre: "Entretien du tableau électrique",
+      description:
+        "Un contrôle préventif du tableau électrique est demandé après plusieurs coupures courtes.",
+      note: "Rendez-vous confirmé avec le responsable du site pour vérifier le tableau.",
+    },
+    {
+      titre: "Remise en service de la pompe de transfert",
+      description:
+        "La pompe de transfert s’arrête avant d’avoir rempli complètement la cuve de stockage.",
+      note: "Le filtre est nettoyé. Un essai de débit est en cours avant la remise en service.",
+    },
+    {
+      titre: "Recherche de panne sur le groupe de secours",
+      description:
+        "Le groupe de secours démarre, mais ne prend pas le relais lors d’une coupure simulée.",
+      note: "Le démarrage est normal. Le contrôle du commutateur de transfert est en cours.",
+    },
+    {
+      titre: "Réglage de la pompe de distribution",
+      description:
+        "La pompe de distribution a été réglée après le signalement d’un débit irrégulier.",
+      note: "Réglage terminé. Le débit a été vérifié pendant un cycle complet de fonctionnement.",
+    },
+    {
+      titre: "Réparation du circuit d’éclairage de l’atelier",
+      description:
+        "Le circuit d’éclairage de la zone de réparation a été remis en état.",
+      note: "Les luminaires ont été testés après réparation. L’éclairage fonctionne normalement.",
+    },
+    {
+      titre: "Contrôle de sécurité du tableau électrique",
+      description:
+        "Les connexions et protections du tableau électrique ont été contrôlées.",
+      note: "Contrôle terminé. Les protections ont été testées et le tableau est opérationnel.",
+    },
+  ];
+
   const interventions = configurations.map((config, index) => {
     const client = users[config.client];
     const technicien = config.tech ? users[config.tech] : null;
     const site = sites[config.site];
+    const detail = interventionDetails[index];
 
     const createdAt = new Date(
       now.getTime() - config.daysAgo * 24 * 60 * 60 * 1000,
@@ -398,8 +486,8 @@ async function seedInterventions(users, sites) {
     const updatedAt = historique[historique.length - 1].date;
 
     return {
-      titre: `Intervention test ${index + 1}`,
-      description: `Intervention de démonstration dans ${site.nom}`,
+      titre: detail.titre,
+      description: detail.description,
       client: client._id,
       site: site._id,
       secteur: site.secteur,
@@ -408,6 +496,13 @@ async function seedInterventions(users, sites) {
       statut: config.statut,
       dateCloture,
       historique,
+      notes: [
+        {
+          text: detail.note,
+          auteur: technicien?._id || client._id,
+          date: updatedAt,
+        },
+      ],
       createdAt,
       updatedAt,
     };
@@ -416,6 +511,7 @@ async function seedInterventions(users, sites) {
   const createdInterventions = await Intervention.create(interventions);
 
   console.log(`Interventions créées : ${createdInterventions.length}`);
+  return createdInterventions.length;
 }
 
 async function runSeed() {
@@ -432,14 +528,14 @@ async function runSeed() {
 
     const sites = await seedSites(users);
 
-    await seedInterventions(users, sites);
+    const interventionCount = await seedInterventions(users, sites);
 
     console.log("--------------------------------");
     console.log("SEED TERMINÉ AVEC SUCCÈS");
     console.log("2 clients");
     console.log("2 techniciens");
     console.log("6 sites");
-    console.log("10 interventions");
+    console.log(`${interventionCount} interventions`);
     console.log("--------------------------------");
   } catch (error) {
     console.error("Erreur pendant le seed :", error);

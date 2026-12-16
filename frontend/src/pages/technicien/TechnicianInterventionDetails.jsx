@@ -27,50 +27,49 @@ export default function TechnicianInterventionDetails() {
 
   if (error) {
     return (
-      <div className="container p-4">
-        <div className="alert alert-danger">{error}</div>
-        <Link to="/technicien">Retour aux missions</Link>
-      </div>
+      <main className="page-shell page-shell-narrow">
+        <div className="ui-alert ui-alert-danger" role="alert">{error}</div>
+        <Link to="/technicien" className="ui-button ui-button-quiet">Retour aux missions</Link>
+      </main>
     );
   }
 
   if (!intervention) {
-    return <div className="container p-4">Chargement de l’historique…</div>;
+    return <main className="page-shell page-shell-narrow"><div className="ui-card text-sm text-slate-500">Chargement de l’historique…</div></main>;
   }
 
   return (
-    <div className="container p-4">
-      <Link to="/technicien" className="btn btn-outline-secondary mb-4">
+    <main className="page-shell page-shell-narrow">
+      <Link to="/technicien" className="ui-button ui-button-quiet mb-7">
         Retour aux missions
       </Link>
 
-      <h2>{intervention.titre}</h2>
-      <p className="text-muted">{intervention.description}</p>
+      <header className="mb-7">
+        <p className="eyebrow">Historique de mission</p>
+        <h1 className="page-title">{intervention.titre}</h1>
+        <p className="page-subtitle">{intervention.description}</p>
+      </header>
 
-      <div className="card card-body mb-4">
-        <p>
-          <strong>Statut actuel :</strong>{" "}
-          {labels[intervention.statut] || intervention.statut}
-        </p>
-        <p>
-          <strong>Site :</strong> {intervention.site?.nom || "—"}
-        </p>
-        <p>
-          <strong>Adresse :</strong> {intervention.site?.adresse || "—"}
-        </p>
-        <p className="mb-0">
-          <strong>Secteur :</strong> {intervention.secteur?.libelle || "—"}
-        </p>
-      </div>
+      <section className="ui-card mb-7">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="section-title">Informations</h2>
+          <span className="ui-badge">{labels[intervention.statut] || intervention.statut}</span>
+        </div>
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div><dt className="ui-label">Site</dt><dd className="text-sm font-semibold text-ink-950">{intervention.site?.nom || "—"}</dd></div>
+          <div><dt className="ui-label">Adresse</dt><dd className="text-sm font-semibold text-ink-950">{intervention.site?.adresse || "—"}</dd></div>
+          <div><dt className="ui-label">Secteur</dt><dd className="text-sm font-semibold text-ink-950">{intervention.secteur?.libelle || "—"}</dd></div>
+        </dl>
+      </section>
 
-      <h3 className="h5">Historique des statuts</h3>
+      <h2 className="section-title mb-4">Historique des statuts</h2>
 
       {intervention.historique?.length ? (
-        <ul className="list-group">
+        <ul className="ui-list">
           {intervention.historique.map((entry, index) => (
-            <li className="list-group-item" key={`${entry.date}-${index}`}>
-              <strong>{labels[entry.statut] || entry.statut}</strong>
-              <div className="small text-muted">
+            <li className="ui-list-item" key={`${entry.date}-${index}`}>
+              <strong className="text-sm text-ink-950">{labels[entry.statut] || entry.statut}</strong>
+              <div className="mt-1 text-xs text-slate-500">
                 {new Date(entry.date).toLocaleString()}
                 {" · "}
                 {entry.acteur?.nom || entry.acteur?.email || "Utilisateur"}
@@ -79,8 +78,8 @@ export default function TechnicianInterventionDetails() {
           ))}
         </ul>
       ) : (
-        <p>Aucun historique disponible.</p>
+        <p className="ui-card text-sm text-slate-500">Aucun historique disponible.</p>
       )}
-    </div>
+    </main>
   );
 }

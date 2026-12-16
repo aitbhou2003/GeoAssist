@@ -50,67 +50,111 @@ export default function Login() {
   }
 
   return (
-    <div className="container min-vh-100 d-flex justify-content-center align-items-center">
-      <div className="card shadow-sm p-4" style={{ width: "100%", maxWidth: "420px" }}>
-        <h2 className="text-center mb-4">GeoAssist</h2>
+    <div className="relative min-h-screen overflow-hidden px-4 py-8 sm:px-6">
+      <div className="pointer-events-none absolute -left-32 top-12 h-80 w-80 rounded-full bg-brand-100/70 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-lime-500/10 blur-3xl" />
 
-        <h5 className="mb-3">Connexion</h5>
-
-        {serverError && (
-          <div className="alert alert-danger">
-            {serverError}
+      <div className="relative mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="hidden max-w-xl px-4 lg:block">
+          <div className="mb-8 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/20">
+            <svg viewBox="0 0 24 24" fill="none" className="h-7 w-7" aria-hidden="true">
+              <path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.8" />
+              <circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.8" />
+              <path d="m8.4 16.2 2.1-2.1 2.5 1.5 3.1-3.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </div>
-        )}
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="mb-3">
-            <label htmlFor="email" className="form-label">
-              Adresse email
-            </label>
-
-            <input
-              id="email"
-              type="email"
-              className={`form-control ${errors.email ? "is-invalid" : ""}`}
-              placeholder="exemple@email.com"
-              {...register("email")}
-            />
-
-            {errors.email && (
-              <div className="invalid-feedback">
-                {errors.email.message}
-              </div>
-            )}
+          <p className="eyebrow">Géo-assistance technique</p>
+          <h1 className="text-5xl font-bold leading-[1.08] tracking-tight text-ink-950 xl:text-6xl">
+            Les interventions, au bon endroit et au bon moment.
+          </h1>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-slate-500">
+            GeoAssist rassemble les équipes, les sites et les demandes sur une
+            carte claire pour suivre chaque intervention de bout en bout.
+          </p>
+          <div className="mt-10 flex items-center gap-3 text-sm font-semibold text-slate-600">
+            <span className="flex -space-x-2">
+              <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#f2f6fa] bg-brand-100 text-xs font-bold text-brand-700">G</span>
+              <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#f2f6fa] bg-lime-100 text-xs font-bold text-lime-700">A</span>
+              <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#f2f6fa] bg-sky-100 text-xs font-bold text-sky-700">+</span>
+            </span>
+            <span>Une vue partagée pour votre équipe</span>
           </div>
+        </section>
 
-          <div className="mb-3">
-            <label htmlFor="password" className="form-label">
-              Mot de passe
-            </label>
-
-            <input
-              id="password"
-              type="password"
-              className={`form-control ${errors.password ? "is-invalid" : ""}`}
-              placeholder="Votre mot de passe"
-              {...register("password")}
-            />
-
-            {errors.password && (
-              <div className="invalid-feedback">
-                {errors.password.message}
-              </div>
-            )}
+        <div className="ui-card mx-auto w-full max-w-md p-6 sm:p-9">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/20">
+              <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                <path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.8" />
+                <circle cx="12" cy="9" r="2.4" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
+            </span>
+            <div>
+              <p className="text-lg font-bold tracking-tight text-ink-950">GeoAssist</p>
+              <p className="text-xs text-slate-500">Interventions techniques</p>
+            </div>
           </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary w-100"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Connexion..." : "Se connecter"}
-          </button>
-        </form>
+          <p className="eyebrow">Espace sécurisé</p>
+          <h2 className="text-3xl font-bold tracking-tight text-ink-950">Content de vous revoir</h2>
+          <p className="mb-7 mt-2 text-sm leading-6 text-slate-500">
+            Connectez-vous pour retrouver vos sites et vos interventions.
+          </p>
+
+          {serverError && (
+            <div className="ui-alert ui-alert-danger" role="alert">
+              {serverError}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div>
+              <label htmlFor="email" className="ui-label">
+                Adresse email
+              </label>
+              <input
+                id="email"
+                type="email"
+                className={`ui-input ${errors.email ? "ui-input-error" : ""}`}
+                placeholder="exemple@email.com"
+                autoComplete="email"
+                {...register("email")}
+              />
+              {errors.email && (
+                <span className="ui-field-error">{errors.email.message}</span>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="password" className="ui-label">
+                Mot de passe
+              </label>
+              <input
+                id="password"
+                type="password"
+                className={`ui-input ${errors.password ? "ui-input-error" : ""}`}
+                placeholder="Votre mot de passe"
+                autoComplete="current-password"
+                {...register("password")}
+              />
+              {errors.password && (
+                <span className="ui-field-error">{errors.password.message}</span>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="ui-button ui-button-primary w-full"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Connexion…" : "Se connecter"}
+              {!isSubmitting && <span aria-hidden="true">→</span>}
+            </button>
+          </form>
+          <p className="mt-6 text-center text-xs leading-5 text-slate-400">
+            Votre compte détermine automatiquement votre espace de travail.
+          </p>
+        </div>
       </div>
     </div>
   );
